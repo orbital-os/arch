@@ -4,11 +4,11 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital wallpapers and account pictures'
 arch=(any)
-url='https://github.com/dot-linux/wallpapers'
+url='https://github.com/orbital-os/wallpapers'
 license=('LicenseRef-Unsplash')
 makedepends=('cmake' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/wallpapers.git#branch=main")
+source=("git+https://github.com/orbital-os/wallpapers.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

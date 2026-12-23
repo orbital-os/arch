@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital disk utility'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/disk-utility'
+url='https://github.com/orbital-os/disk-utility'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'btrfs-progs' 'dosfstools' 'e2fsprogs' 'exfatprogs' 'ntfs-3g' 'polkit' 'udisks2' 'xfsprogs')
 makedepends=('cmake' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/disk-utility.git#branch=main")
+source=("git+https://github.com/orbital-os/disk-utility.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

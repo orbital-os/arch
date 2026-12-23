@@ -1,6 +1,6 @@
 [Unit]
 Description=Lock the Dot system (read-only /usr and /boot)
-Documentation=https://github.com/dot-linux/arch
+Documentation=https://github.com/orbital-os/arch
 DefaultDependencies=no
 After=local-fs.target
 Before=sysinit.target

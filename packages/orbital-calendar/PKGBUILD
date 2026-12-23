@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital calendar'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/calendar'
+url='https://github.com/orbital-os/calendar'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'curl' 'libical' 'icu')
 makedepends=('cmake' 'pkgconf' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/calendar.git#branch=main")
+source=("git+https://github.com/orbital-os/calendar.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

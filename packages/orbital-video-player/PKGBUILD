@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital video player'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/video-player'
+url='https://github.com/orbital-os/video-player'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'icu' 'mpv')
 makedepends=('cmake' 'pkgconf' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/video-player.git#branch=main")
+source=("git+https://github.com/orbital-os/video-player.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

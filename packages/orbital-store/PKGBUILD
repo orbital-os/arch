@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital Store: applications chosen by Orbital, installed and updated one at a time'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux-apps/store-app'
+url='https://github.com/orbitalos-apps/store-app'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'orbital-framework' 'orbital-update' 'curl')
 makedepends=('cmake' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux-apps/store-app.git#branch=main")
+source=("git+https://github.com/orbitalos-apps/store-app.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital clock: world clocks, alarms, timer, stopwatch'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/clock'
+url='https://github.com/orbital-os/clock'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'tzdata' 'icu' 'pipewire')
 makedepends=('cmake' 'pkgconf' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/clock.git#branch=main")
+source=("git+https://github.com/orbital-os/clock.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

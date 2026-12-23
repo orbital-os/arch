@@ -4,13 +4,13 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital Wayland compositor and desktop shell'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/orbital-compositor'
+url='https://github.com/orbital-os/orbital-compositor'
 license=('BSD-3-Clause' 'APSL-2.0')
 depends=('orbital-toolkit' 'orbital-framework' 'wayland' 'seatd' 'libdrm' 'mesa' 'libglvnd' 'libxkbcommon' 'libinput' 'systemd-libs' 'pam' 'pipewire' 'harfbuzz' 'freetype2' 'fontconfig' 'icu' 'libxcb' 'xcb-util' 'xcb-util-wm' 'xorg-xwayland')
 makedepends=('cmake' 'pkgconf' 'wayland-protocols' 'git' 'ninja')
 optdepends=('appmenu-gtk-module: menus of GTK applications in the menu bar')
 options=('!debug')
-source=("git+https://github.com/dot-linux/orbital-compositor.git#branch=main")
+source=("git+https://github.com/orbital-os/orbital-compositor.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

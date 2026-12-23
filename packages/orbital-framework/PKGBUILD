@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital system clients and services libraries (audio, network, Bluetooth, power, PDF)'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/orbital-framework'
+url='https://github.com/orbital-os/orbital-framework'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'abseil-cpp' 'fontconfig' 'freetype2' 'harfbuzz' 'highway' 'icu' 'libjpeg-turbo' 'lcms2' 'openjpeg2' 'libpng' 'systemd-libs' 'pipewire' 'zlib' 'bluez' 'gnome-keyring' 'networkmanager' 'pipewire-pulse' 'upower' 'wireplumber')
 makedepends=('cmake' 'pkgconf' 'git' 'python' 'clang' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/orbital-framework.git#branch=main")
+source=("git+https://github.com/orbital-os/orbital-framework.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

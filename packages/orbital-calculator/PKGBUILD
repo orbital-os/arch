@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital calculator'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/calculator'
+url='https://github.com/orbital-os/calculator'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit')
 makedepends=('cmake' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/calculator.git#branch=main")
+source=("git+https://github.com/orbital-os/calculator.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

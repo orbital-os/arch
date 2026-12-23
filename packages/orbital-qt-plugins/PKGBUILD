@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Qt 6 platform plugins that make Qt applications look right on Orbital'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/qt-plugins'
+url='https://github.com/orbital-os/qt-plugins'
 license=('BSD-3-Clause')
 depends=('qt6-base' 'qt6-declarative' 'libheif' 'libjxl' 'librsvg' 'wayland')
 makedepends=('cmake' 'pkgconf' 'wayland-protocols' 'git' 'vulkan-headers' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/qt-plugins.git#branch=main")
+source=("git+https://github.com/orbital-os/qt-plugins.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital terminal emulator'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/terminal'
+url='https://github.com/orbital-os/terminal'
 license=('MIT')
 depends=('orbital-toolkit' 'pcre2' 'libxkbcommon')
 makedepends=('cmake' 'pkgconf' 'orbital-ghostty-vt' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/terminal.git#branch=main")
+source=("git+https://github.com/orbital-os/terminal.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

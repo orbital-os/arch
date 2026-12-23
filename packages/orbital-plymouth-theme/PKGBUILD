@@ -4,13 +4,13 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital boot splash (Plymouth) and boot menu (GRUB) themes'
 arch=(any)
-url='https://github.com/dot-linux/plymouth-theme'
+url='https://github.com/orbital-os/plymouth-theme'
 license=('GPL-3.0-only' 'GPL-2.0-or-later')
 depends=('plymouth')
 makedepends=('git')
 options=('!debug')
 install=orbital-plymouth-theme.install
-source=("git+https://github.com/dot-linux/plymouth-theme.git#branch=main")
+source=("git+https://github.com/orbital-os/plymouth-theme.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

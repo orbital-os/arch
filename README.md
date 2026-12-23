@@ -1,6 +1,6 @@
 # Dot for Arch Linux
 
-PKGBUILDs for the Dot desktop. Every package builds from the `main` branch of its repository in the `dot-linux` organization (VCS packages: the version is `1.0.r<commit count>.g<hash>`).
+PKGBUILDs for the Dot desktop. Every package builds from the `main` branch of its repository in the `orbital-os` organization (VCS packages: the version is `1.0.r<commit count>.g<hash>`).
 
 ## Install
 
@@ -9,7 +9,7 @@ Add the repository to `/etc/pacman.conf` (unsigned for now):
 ```ini
 [orbital]
 SigLevel = Optional TrustAll
-Server = https://github.com/dot-linux/arch/releases/download/nightly
+Server = https://github.com/orbital-os/arch/releases/download/nightly
 ```
 
 Then:

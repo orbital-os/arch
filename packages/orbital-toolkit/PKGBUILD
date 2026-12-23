@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital UI toolkit: a Wayland client toolkit drawing with Skia on GLES'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/orbital-toolkit'
+url='https://github.com/orbital-os/orbital-toolkit'
 license=('BSD-3-Clause')
 depends=('libglvnd' 'wayland' 'libxkbcommon' 'systemd-libs' 'fontconfig' 'freetype2' 'harfbuzz' 'icu' 'libpng' 'libjpeg-turbo' 'zlib' 'expat' 'libwebp' 'libtiff' 'libheif' 'libjxl')
 makedepends=('cmake' 'clang' 'gn' 'ninja' 'python' 'pkgconf' 'wayland-protocols' 'git')
 options=('!debug')
-source=("git+https://github.com/dot-linux/orbital-toolkit.git#branch=main")
+source=("git+https://github.com/orbital-os/orbital-toolkit.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

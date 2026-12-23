@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital text editor'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/text-editor'
+url='https://github.com/orbital-os/text-editor'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'icu' 'pcre2')
 makedepends=('cmake' 'pkgconf' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/text-editor.git#branch=main")
+source=("git+https://github.com/orbital-os/text-editor.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

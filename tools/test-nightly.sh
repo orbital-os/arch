@@ -10,7 +10,7 @@
 set -Eeuo pipefail
 
 PKG=${1:-orbital-desktop}
-REPO_URL=${ORBITAL_REPO_URL:-https://github.com/dot-linux/arch/releases/download/nightly}
+REPO_URL=${ORBITAL_REPO_URL:-https://github.com/orbital-os/arch/releases/download/nightly}
 
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 2; }
 

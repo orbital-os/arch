@@ -7,7 +7,7 @@ dependencies), translated to Arch package names. Run from the repository root:
 """
 import os, textwrap
 
-ORG = 'https://github.com/dot-linux'
+ORG = 'https://github.com/orbital-os'
 TOOLKIT_DEPS = ['orbital-toolkit']
 
 # name: (repo, description, license, depends, makedepends, extra cmake flags, kind)
@@ -101,10 +101,10 @@ pkg('orbital-branding', None, 'Makes the system call itself Orbital: os-release 
 pkg('orbital-fastfetch', None, 'fastfetch with the Orbital logo and an Orbital configuration', BSD, ['fastfetch'], [], kind='fastfetch')
 
 # The Orbital Store (ADR 0010): a system application, updated in Settings like the rest; its
-# code lives with the store in the dot-linux-apps organization.
+# code lives with the store in the orbitalos-apps organization.
 pkg('orbital-store', 'store-app', 'Orbital Store: applications chosen by Orbital, installed and updated one at a time', BSD,
     ['orbital-toolkit', 'orbital-framework', 'orbital-update', 'curl'], ['cmake', 'git'], '-DBUILD_TESTING=OFF',
-    org='https://github.com/dot-linux-apps')
+    org='https://github.com/orbitalos-apps')
 
 DESKTOP = ['orbital-calculator', 'orbital-calendar', 'orbital-clock', 'orbital-compositor', 'orbital-core', 'orbital-disk-utility', 'orbital-dm',
            'orbital-filemanager', 'orbital-framework', 'orbital-icon-theme', 'orbital-plymouth-theme', 'orbital-preview', 'orbital-qt-plugins',

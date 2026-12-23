@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital image and PDF viewer'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/preview'
+url='https://github.com/orbital-os/preview'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'orbital-framework' 'libpng')
 makedepends=('cmake' 'gettext' 'pkgconf' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/preview.git#branch=main")
+source=("git+https://github.com/orbital-os/preview.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

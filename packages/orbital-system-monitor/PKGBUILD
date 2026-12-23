@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital system monitor'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/system-monitor'
+url='https://github.com/orbital-os/system-monitor'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'icu')
 makedepends=('cmake' 'pkgconf' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/system-monitor.git#branch=main")
+source=("git+https://github.com/orbital-os/system-monitor.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

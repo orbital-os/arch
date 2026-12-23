@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital settings'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/settings'
+url='https://github.com/orbital-os/settings'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'orbital-framework' 'orbital-wallpapers' 'power-profiles-daemon' 'icu' 'libxcrypt' 'expat' 'fontconfig' 'pipewire' 'systemd-libs' 'libxcursor' 'libxkbcommon')
 makedepends=('cmake' 'pkgconf' 'git' 'ninja')
 options=('!debug')
-source=("git+https://github.com/dot-linux/settings.git#branch=main")
+source=("git+https://github.com/orbital-os/settings.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {
