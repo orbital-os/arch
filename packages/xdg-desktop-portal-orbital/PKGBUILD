@@ -4,13 +4,13 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='xdg-desktop-portal backend for Orbital'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/xdg-desktop-portal-dot'
+url='https://github.com/dot-linux/xdg-desktop-portal-orbital'
 license=('BSD-3-Clause')
 depends=('xdg-desktop-portal' 'orbital-toolkit' 'wayland' 'libdrm' 'mesa' 'pipewire' 'systemd-libs')
 makedepends=('cmake' 'pkgconf' 'wayland-protocols' 'git' 'ninja')
 optdepends=('orbital-compositor: the screen to share')
 options=('!debug')
-source=("xdg-desktop-portal-orbital::git+https://github.com/dot-linux/xdg-desktop-portal-dot.git#branch=main")
+source=("git+https://github.com/dot-linux/xdg-desktop-portal-orbital.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

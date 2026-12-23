@@ -4,13 +4,13 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital core services: appearance, sessions, policies, screen recording'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/dot-core'
+url='https://github.com/dot-linux/orbital-core'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'orbital-framework' 'accountsservice' 'acl' 'orbital-update' 'polkit' 'gsettings-desktop-schemas' 'wayland' 'ffmpeg' 'libva' 'libdrm' 'mesa' 'systemd-libs' 'fontconfig' 'icu' 'pipewire')
 makedepends=('cmake' 'pkgconf' 'wayland-protocols' 'git' 'ninja')
 optdepends=('libva-mesa-driver: hardware video decoding')
 options=('!debug')
-source=(orbital-core.tmpfiles "orbital-core::git+https://github.com/dot-linux/dot-core.git#branch=main")
+source=(orbital-core.tmpfiles "git+https://github.com/dot-linux/orbital-core.git#branch=main")
 sha256sums=('SKIP' 'SKIP')
 
 pkgver() {

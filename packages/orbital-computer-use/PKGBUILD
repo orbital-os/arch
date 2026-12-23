@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Lets MCP agents see and drive the Orbital desktop through the compositor'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/dot-computer-use'
+url='https://github.com/dot-linux/orbital-computer-use'
 license=('BSD-3-Clause')
 depends=('orbital-compositor')
 makedepends=('cargo' 'git')
 options=('!debug')
-source=("orbital-computer-use::git+https://github.com/dot-linux/dot-computer-use.git#branch=main")
+source=("git+https://github.com/dot-linux/orbital-computer-use.git#branch=main")
 sha256sums=('SKIP')
 
 pkgver() {

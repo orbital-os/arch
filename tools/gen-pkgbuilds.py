@@ -129,27 +129,15 @@ def common(name, d, arch='(x86_64 aarch64)'):
     repo = d['repo']; lic = d['lic'] if isinstance(d['lic'], list) else [d['lic']]
     s = HEAD
     s += f"pkgname={name}\npkgver={ver(repo)}\npkgrel=1\npkgdesc='{d['desc']}'\narch={arch}\n"
-    s += f"url='{d.get('org', ORG)}/{repository_slug(repo) or 'arch'}'\nlicense=({' '.join(chr(39)+l+chr(39) for l in lic)})\n"
+    s += f"url='{d.get('org', ORG)}/{repo or 'arch'}'\nlicense=({' '.join(chr(39)+l+chr(39) for l in lic)})\n"
     make = d['make'] + (['ninja'] if 'cmake' in d['make'] else [])
     s += arr('depends', d['depends']) + arr('makedepends', make)
     if d.get('opt'): s += arr('optdepends', d['opt'])
     s += "options=('!debug')\n"
     return s
 
-def repository_slug(repo):
-    # GitHub repositories retain their existing slugs during the code migration.
-    if repo and repo.startswith('orbital-'):
-        return 'dot-' + repo.removeprefix('orbital-')
-    if repo == 'xdg-desktop-portal-orbital':
-        return 'xdg-desktop-portal-dot'
-    return repo
-
-
 def VCS_SRC(repo, org=ORG):
-    slug = repository_slug(repo)
-    source = f'git+{org}/{slug}.git#branch=main'
-    if slug != repo:
-        source = f'{repo}::{source}'
+    source = f'git+{org}/{repo}.git#branch=main'
     return f"""source=("{source}")\nsha256sums=('SKIP')\n"""
 
 PKGVER = lambda repo, base: f'''

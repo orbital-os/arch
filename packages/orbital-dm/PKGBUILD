@@ -4,12 +4,12 @@ pkgver=1.0
 pkgrel=1
 pkgdesc='Orbital display manager: login screen and session start'
 arch=(x86_64 aarch64)
-url='https://github.com/dot-linux/dot-dm'
+url='https://github.com/dot-linux/orbital-dm'
 license=('BSD-3-Clause')
 depends=('orbital-toolkit' 'orbital-compositor' 'pam' 'systemd-libs')
 makedepends=('cmake' 'pkgconf' 'git' 'ninja')
 options=('!debug')
-source=(orbital-dm.sysusers orbital-dm.tmpfiles orbital-dm.pam orbital-dm-greeter.pam "orbital-dm::git+https://github.com/dot-linux/dot-dm.git#branch=main")
+source=(orbital-dm.sysusers orbital-dm.tmpfiles orbital-dm.pam orbital-dm-greeter.pam "git+https://github.com/dot-linux/orbital-dm.git#branch=main")
 sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
 
 pkgver() {
