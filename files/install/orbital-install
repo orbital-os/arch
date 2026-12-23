@@ -279,7 +279,7 @@ if [[ ! -s /etc/pacman.d/gnupg/pubring.gpg ]]; then
   log "initialising the pacman keyring of this system"
   { pacman-key --init && pacman-key --populate "$keyring"; } >&2 || die "the pacman keyring cannot be set up"
 fi
-packages=(base "$kernel" btrfs-progs grub efibootmgr networkmanager sudo orbital-desktop orbital-immutable orbital-update)
+packages=(base "$kernel" btrfs-progs grub efibootmgr inetutils networkmanager sudo orbital-desktop orbital-immutable orbital-update)
 ((firmware)) && packages+=(linux-firmware)
 packages+=("${extra[@]}")
 # pacman's own output is the only measure of the long step. Without a terminal it
