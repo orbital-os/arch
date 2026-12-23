@@ -191,7 +191,10 @@ def main():
             subprocess.run(["losetup", "-d", loop], capture_output=True)
         check("the installed disk has a kernel and an initramfs", bool(kernel and os.path.exists(kernel)))
         inst = Machine(tmp, "inst", ["-drive", f"file={disk},if=virtio,format=raw", "-kernel", kernel, "-initrd", initrd,
-                                     "-append", f"root=UUID={uuid} rootflags=subvol=@ rw console=ttyS0,115200 console=tty0"])
+                                     "-append", f"root=UUID={uuid} rootflags=subvol=@ rw console=ttyS0,115200 console=tty0 "
+                                               # As orbital-install --serial-console does: Plymouth on a serial
+                                               # port nobody reads blocks, and the display manager waits for it.
+                                               "plymouth.ignore-serial-consoles"])
         try:
             check("the installed system boots to a login prompt", inst.login("tester", "s3cret"))
             greeter = ""
@@ -229,12 +232,18 @@ def main():
                 extra += ["-drive", f"if=pflash,format=raw,readonly=on,file={code}", "-drive", f"if=pflash,format=raw,file={vars_}"]
             boot = Machine(tmp, mode, extra, serial=False)
             try:
-                # With the menu hidden the splash comes a few seconds after power on.
-                time.sleep(6)
-                colours, top, size = boot.screen()
-                check(f"the installed system shows the boot splash ({mode.upper()}, 6 s)", top >= 0.85 and colours >= 12,
-                      f"{colours} colours, commonest {top:.0%}")
-                time.sleep(max(0, args.wait - 7))
+                # With the menu hidden the splash comes a few seconds after power on and stays
+                # for one or two: look for it every second, from 2 s to 12 s.
+                start, splash = time.time(), (0, 1.0, (0, 0))
+                for at in range(2, 13):
+                    time.sleep(max(0, start + at - time.time()))
+                    colours, top, size = boot.screen()
+                    if top >= 0.85 and colours >= 12:
+                        splash = (colours, top, at)
+                        break
+                check(f"the installed system shows the boot splash ({mode.upper()})", splash[0] >= 12,
+                      f"{splash[0]} colours, commonest {splash[1]:.0%}, at {splash[2]} s" if splash[0] else "not seen in 12 s")
+                time.sleep(max(0, start + args.wait - time.time()))
                 colours, top, size = boot.screen()
                 check(f"the installed disk boots by itself ({mode.upper()}) and shows a picture",
                       colours > 200 and top < 0.9, f"{size[0]}x{size[1]}, {colours} colours, commonest {top:.0%}")
