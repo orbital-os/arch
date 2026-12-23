@@ -1,11 +1,11 @@
 #!/usr/bin/bash
-# orbital-install: installs Dot on a disk, or into a disk image, from the `nightly`
+# orbital-install: installs Orbital on a disk, or into a disk image, from the `nightly`
 # package repository. The backend of the installer: a graphical one asks the
 # questions and runs this program as root (through polkit), reading its records.
 #
 #   orbital-install --target DEVICE|IMAGE --user NAME [options]
 #
-#   --target PATH         a block device (erased: needs --yes) or an image file;
+#   --target PATH         a block device (requires --yes) or an image file;
 #                         an image that does not exist is created with --size
 #   --size SIZE           size of a new image, for example 20G (sparse)
 #   --user NAME           the first account, in group wheel (can use sudo)
@@ -20,7 +20,10 @@
 #   --serial-console      also send the kernel's messages to ttyS0 (tests)
 #   --swap SIZE           swap file size, default 2G
 #   --package NAME        one more package; repeatable
-#   --yes                 the target block device may be erased
+#   --manual-root N START SIZE   format partition N, or create it when N is 0;
+#                               START and SIZE are in bytes
+#   --reuse-efi N START SIZE     use the existing EFI partition without formatting
+#   --yes                        authorize changes to the selected target
 #
 # What it makes is the layout of ADR 0002: a GPT with a BIOS boot partition, an
 # EFI system partition and one btrfs with the subvolumes @ (the system), @home,
@@ -36,9 +39,10 @@ set -Eeuo pipefail
 export LC_ALL=C
 
 target= size= user= fullname= picture= password_stdin=0 hostname=orbital locale=en_US.UTF-8 timezone=UTC
-repo=https://github.com/dot-linux/arch/releases/download/nightly
+repo=
 firmware=1 serial=0 swap=2G yes=0
 extra=()
+manual_root=() reuse_efi=()
 
 emit() { printf '%s\t%s\n' "$1" "$2"; }
 log() { echo "orbital-install: $*" >&2; }
@@ -61,8 +65,10 @@ while (($#)); do
     --serial-console) serial=1 ;;
     --swap) swap=${2:?}; shift ;;
     --package) extra+=("${2:?}"); shift ;;
+    --manual-root) manual_root=("${2:?}" "${3:?}" "${4:?}"); shift 3 ;;
+    --reuse-efi) reuse_efi=("${2:?}" "${3:?}" "${4:?}"); shift 3 ;;
     --yes) yes=1 ;;
-    -h|--help) sed -n '2,34p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,/^set -/p' "$0" | sed '/^set -/d; s/^# \{0,1\}//'; exit 0 ;;
     *) die "unknown option: $1" ;;
   esac
   shift
@@ -80,9 +86,27 @@ case $(uname -m) in
     kernel=linux-aarch64; efi_target=arm64-efi; bios=0; keyring=archlinuxarm ;;
   *) die "unsupported installation architecture" ;;
 esac
+if [[ -z $repo ]]; then
+  if [[ $kernel == linux-aarch64 ]]; then
+    repo=$(pacman-conf --repo orbital Server) || die "no Orbital AArch64 repository is configured"
+    [[ -n $repo ]] || die "no Orbital AArch64 repository is configured"
+    repo=${repo%%$'\n'*}
+  else
+    repo=https://github.com/dot-linux/arch/releases/download/nightly
+  fi
+fi
 for tool in sgdisk mkfs.btrfs mkfs.vfat pacstrap arch-chroot losetup btrfs blkid udevadm; do
   command -v "$tool" >/dev/null || die "$tool is missing (packages: gptfdisk, btrfs-progs, dosfstools, arch-install-scripts, util-linux)"
 done
+if ((${#manual_root[@]} || ${#reuse_efi[@]})); then
+  [[ ${#manual_root[@]} == 3 && ${#reuse_efi[@]} == 3 ]] ||
+    die "manual installation requires both --manual-root and --reuse-efi"
+  [[ -d /sys/firmware/efi/efivars && -b $target ]] ||
+    die "manual installation requires UEFI and a GPT block device"
+  for value in "${manual_root[@]}" "${reuse_efi[@]}"; do
+    [[ $value =~ ^(0|[1-9][0-9]{0,16})$ ]] || die "invalid manual partition number or geometry"
+  done
+fi
 password=
 if ((password_stdin)); then IFS= read -r password || true; [[ -n $password ]] || die "no password on standard input"; fi
 
@@ -106,8 +130,8 @@ release_root() {
 }
 cleanup() {
   set +e
-  release_root
-  mountpoint -q "$top" && umount "$top"
+  release_root || return
+  if mountpoint -q "$top"; then umount "$top" || return; fi
   [[ -n $loop ]] && losetup -d "$loop"
   rm -rf "$work"
 }
@@ -116,9 +140,10 @@ trap 'die "stopped"' INT TERM
 
 # --- the target
 if [[ -b $target ]]; then
-  ((yes)) || die "$target is a block device: it will be erased, pass --yes"
-  lsblk -no MOUNTPOINTS "$target" | grep -q . && die "$target has mounted partitions"
-  dev=$target
+  ((yes)) || die "changes to $target require --yes"
+  dev=$(readlink -f "$target")
+  mounts=$(lsblk -nro MOUNTPOINTS "$dev") || die "cannot inspect mounts on $dev"
+  [[ -z $mounts ]] || die "$dev has mounted partitions"
 else
   if [[ ! -e $target ]]; then
     [[ -n $size ]] || die "$target does not exist: pass --size to create an image"
@@ -130,36 +155,93 @@ else
 fi
 part() { if [[ $dev =~ [0-9]$ ]]; then echo "${dev}p$1"; else echo "${dev}$1"; fi; }
 
+# Read geometry from the kernel in 512-byte sectors, regardless of disk sector size.
+check_partition() {
+  local node=$1 expected_start=$2 expected_size=$3 sys="/sys/class/block/${1##*/}"
+  [[ -b $node && -r $sys/start && -r $sys/size &&
+     $(lsblk -dnro PKNAME "$node") == "${dev##*/}" ]] ||
+    die "$node is not a partition of $dev"
+  [[ $(<"$sys/start") -eq $((expected_start / 512)) &&
+     $(<"$sys/size") -eq $((expected_size / 512)) ]] ||
+    die "$node geometry changed since partition selection"
+}
+
 step "partitioning" 3
-sgdisk --zap-all "$dev" >/dev/null 2>&1 || true
-partition_args=(-n2:0:+300M -t2:ef00 -c2:ESP -n3:0:0 -t3:8300 -c3:orbital)
-if ((bios)); then
-  partition_args=(-n1:0:+1M -t1:ef02 -c1:biosboot "${partition_args[@]}")
+root_number=3 efi_number=2
+if ((${#manual_root[@]})); then
+  read -r root_number root_start root_size <<< "${manual_root[*]}"
+  read -r efi_number efi_start efi_size <<< "${reuse_efi[*]}"
+  [[ $(lsblk -dnro TYPE,PTTYPE "$dev") == "disk gpt" ]] || die "manual installation requires GPT"
+  ((efi_number > 0 && efi_number <= 128 && root_number <= 128 &&
+    root_number != efi_number && root_start >= 1048576 && root_size >= 12000000000 && efi_size >= 33554432)) ||
+    die "invalid manual partition selection"
+  sector=$(blockdev --getss "$dev")
+  ((root_start % sector == 0 && root_size % sector == 0 &&
+    efi_start % sector == 0 && efi_size % sector == 0)) || die "partition geometry is not sector-aligned"
+  check_partition "$(part "$efi_number")" "$efi_start" "$efi_size"
+  [[ $(lsblk -dnro PARTTYPE "$(part "$efi_number")") == c12a7328-f81f-11d2-ba4b-00a0c93ec93b &&
+     $(blkid -s TYPE -o value "$(part "$efi_number")") == vfat ]] ||
+    die "the shared EFI partition must be a FAT EFI System Partition"
+  # Confirm that firmware variables and the shared ESP are available before
+  # making a partition or formatting the root.
+  mountpoint -q /sys/firmware/efi/efivars || die "EFI variables are not mounted"
+  mkdir -p "$top"
+  mount -o ro "$(part "$efi_number")" "$top" || die "cannot mount the shared EFI partition"
+  [[ ! -e $top/EFI/Orbital ]] || die "an Orbital boot loader already exists on the shared EFI partition"
+  umount "$top"
+  if ((root_number == 0)); then
+    for ((root_number=1; root_number<=128; root_number++)); do
+      [[ -e /sys/class/block/$(basename "$(part "$root_number")") ]] || break
+    done
+    ((root_number <= 128)) || die "no GPT partition slot is available"
+    start=$((root_start / sector))
+    end=$((start + root_size / sector - 1))
+    partition_args=(-a1 "-n$root_number:$start:$end" "-t$root_number:8300" "-c$root_number:orbital")
+    sgdisk --pretend "${partition_args[@]}" "$dev" >/dev/null || die "the requested space is not free"
+    sgdisk "${partition_args[@]}" "$dev" >/dev/null || die "creating the root partition failed"
+  fi
+else
+  sgdisk --zap-all "$dev" >/dev/null 2>&1 || true
+  partition_args=(-n2:0:+300M -t2:ef00 -c2:ESP -n3:0:0 -t3:8300 -c3:orbital)
+  if ((bios)); then
+    partition_args=(-n1:0:+1M -t1:ef02 -c1:biosboot "${partition_args[@]}")
+  fi
+  sgdisk "${partition_args[@]}" "$dev" >/dev/null
 fi
-sgdisk "${partition_args[@]}" "$dev" >/dev/null
+root_device=$(part "$root_number")
+efi_device=$(part "$efi_number")
 udevadm settle
-for _ in {1..20}; do [[ -b $(part 3) ]] && break; sleep 0.5; done
-[[ -b $(part 3) ]] || die "the new partitions did not appear"
+for _ in {1..20}; do [[ -b $root_device && -b $efi_device ]] && break; sleep 0.5; done
+[[ -b $root_device && -b $efi_device ]] || die "the selected partitions did not appear"
+if ((${#manual_root[@]})); then
+  check_partition "$root_device" "$root_start" "$root_size"
+  [[ $(lsblk -nrpo NAME "$root_device") == "$root_device" ]] ||
+    die "the selected root partition has active devices"
+  mounts=$(lsblk -nro MOUNTPOINTS "$root_device") || die "cannot inspect the root partition"
+  [[ -z $mounts ]] || die "the selected root partition is in use"
+fi
 
 step "formatting" 8
-mkfs.vfat -F32 -n DOTEFI "$(part 2)" >/dev/null
-mkfs.btrfs -q -f -L orbital "$(part 3)"
+if ((${#manual_root[@]} == 0)); then
+  mkfs.vfat -F32 -n DOTEFI "$efi_device" >/dev/null
+fi
+mkfs.btrfs -q -f -L orbital "$root_device"
 mkdir -p "$top" "$root"
-mount -o compress=zstd:1 "$(part 3)" "$top"
+mount -o compress=zstd:1 "$root_device" "$top"
 for sv in @ @home @var @applications @snapshots swap; do btrfs subvolume create "$top/$sv" >/dev/null; done
 umount "$top"
 
 o=compress=zstd:1,discard=async,space_cache=v2
-btrfs_uuid=$(blkid -s UUID -o value "$(part 3)")
-efi_uuid=$(blkid -s UUID -o value "$(part 2)")
-mount -o "subvol=@,$o" "$(part 3)" "$root"
+btrfs_uuid=$(blkid -s UUID -o value "$root_device")
+efi_uuid=$(blkid -s UUID -o value "$efi_device")
+mount -o "subvol=@,$o" "$root_device" "$root"
 mkdir -p "$root"/{home,var,Applications,.snapshots,swap,efi,Volumes}
-mount -o "subvol=@home,$o" "$(part 3)" "$root/home"
-mount -o "subvol=@var,$o" "$(part 3)" "$root/var"
-mount -o "subvol=@applications,$o" "$(part 3)" "$root/Applications"
-mount -o "subvol=@snapshots,$o" "$(part 3)" "$root/.snapshots"
-mount -o subvol=swap,noatime "$(part 3)" "$root/swap"
-mount "$(part 2)" "$root/efi"
+mount -o "subvol=@home,$o" "$root_device" "$root/home"
+mount -o "subvol=@var,$o" "$root_device" "$root/var"
+mount -o "subvol=@applications,$o" "$root_device" "$root/Applications"
+mount -o "subvol=@snapshots,$o" "$root_device" "$root/.snapshots"
+mount -o subvol=swap,noatime "$root_device" "$root/swap"
+mount "$efi_device" "$root/efi"
 btrfs filesystem mkswapfile --size "$swap" "$root/swap/swapfile" >/dev/null
 
 # --- the system
@@ -297,10 +379,14 @@ sed -i "s/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT=\"$cmdline\"
 # shows it, with the snapshots of orbital-immutable to roll back to.
 sed -i -E 's/^#?GRUB_TIMEOUT=.*/GRUB_TIMEOUT=1/; s/^#?GRUB_TIMEOUT_STYLE=.*/GRUB_TIMEOUT_STYLE=hidden/' "$grub_default"
 grep -q '^GRUB_TIMEOUT_STYLE=' "$grub_default" || echo 'GRUB_TIMEOUT_STYLE=hidden' >> "$grub_default"
-if ((bios)); then
+if ((bios && ${#manual_root[@]} == 0)); then
   arch-chroot "$root" grub-install --target=i386-pc "$dev" >&2 || die "installing GRUB for BIOS failed"
 fi
-arch-chroot "$root" grub-install --target="$efi_target" --efi-directory=/efi --removable --no-nvram >&2 \
+efi_args=(--removable --no-nvram)
+if ((${#manual_root[@]})); then
+  efi_args=(--bootloader-id=Orbital)
+fi
+arch-chroot "$root" grub-install --target="$efi_target" --efi-directory=/efi "${efi_args[@]}" >&2 \
   || die "installing GRUB for UEFI failed"
 arch-chroot "$root" grub-mkconfig -o /boot/grub/grub.cfg >&2 || die "writing the GRUB menu failed"
 
