@@ -1,7 +1,8 @@
 #!/usr/bin/bash
 # orbital-install: installs Orbital on a disk, or into a disk image, from the `nightly`
-# package repository. The backend of the installer: a graphical one asks the
-# questions and runs this program as root (through polkit), reading its records.
+# package repository, or from the copy of it on the live ISO. The backend of the
+# installer: a graphical one asks the questions and runs this program as root
+# (through polkit), reading its records.
 #
 #   orbital-install --target DEVICE|IMAGE --user NAME [options]
 #
@@ -15,7 +16,9 @@
 #   --password-stdin      the account's password is the first line of standard input
 #   --hostname NAME       default orbital
 #   --locale LOCALE       default en_US.UTF-8; --timezone ZONE default UTC
-#   --repo URL            the Dot package repository (default: the nightly release)
+#   --repo URL            the Orbital package repository (default: the nightly release);
+#                         without it, the copy on the live ISO (/opt/orbital/repo) is used
+#                         for the installation when there is one
 #   --no-firmware         leave linux-firmware out (a virtual machine does not need it)
 #   --serial-console      also send the kernel's messages to ttyS0 (tests)
 #   --swap SIZE           swap file size, default 2G
@@ -39,7 +42,10 @@ set -Eeuo pipefail
 export LC_ALL=C
 
 target= size= user= fullname= picture= password_stdin=0 hostname=orbital locale=en_US.UTF-8 timezone=UTC
-repo=
+repo= install_repo=
+# The Orbital packages the live ISO carries, so that an installation needs no
+# published repository: only Arch's mirrors.
+live_repo=/opt/orbital/repo
 firmware=1 serial=0 swap=2G yes=0
 extra=()
 manual_root=() reuse_efi=()
@@ -87,14 +93,18 @@ case $(uname -m) in
   *) die "unsupported installation architecture" ;;
 esac
 if [[ -z $repo ]]; then
+  [[ -s $live_repo/orbital.db ]] && install_repo=file://$live_repo
   if [[ $kernel == linux-aarch64 ]]; then
     repo=$(pacman-conf --repo orbital Server) || die "no Orbital AArch64 repository is configured"
     [[ -n $repo ]] || die "no Orbital AArch64 repository is configured"
     repo=${repo%%$'\n'*}
   else
-    repo=https://github.com/dot-linux/arch/releases/download/nightly
+    repo=https://github.com/orbital-os/arch/releases/download/nightly
   fi
 fi
+# The installation takes the packages from install_repo; the installed system is
+# updated from repo.
+install_repo=${install_repo:-$repo}
 for tool in sgdisk mkfs.btrfs mkfs.vfat pacstrap arch-chroot losetup btrfs blkid udevadm; do
   command -v "$tool" >/dev/null || die "$tool is missing (packages: gptfdisk, btrfs-progs, dosfstools, arch-install-scripts, util-linux)"
 done
@@ -258,8 +268,9 @@ Include = /etc/pacman.d/mirrorlist
 Include = /etc/pacman.d/mirrorlist
 [orbital]
 SigLevel = Optional TrustAll
-Server = $repo
+Server = $install_repo
 CONF
+log "Orbital packages from $install_repo"
 # pacman 7 downloads in a Landlock sandbox that some kernels and containers lack.
 grep -qw landlock /sys/kernel/security/lsm 2>/dev/null || sed -i '/^\[options\]/a DisableSandbox' "$conf"
 # pacman checks Arch's packages against the keyring of the system it runs on; a fresh

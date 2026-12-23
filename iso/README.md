@@ -7,8 +7,12 @@ sudo ./tools/build-iso.sh            # iso/ -> out/iso/orbital-<date>-x86_64.iso
 ```
 
 Run it as root on Arch Linux, or in an `archlinux` container started with
-`--privileged`. It needs the network (the `[orbital]` repository is the `nightly`
-release) and about 8 GB of free space in `/var/tmp`.
+`--privileged`. It needs the network and about 8 GB of free space in `/var/tmp`.
+The Orbital packages come from the `out/` that `build.sh` left (with `orbital.db`), or
+from `ORBITAL_REPO_DIR`; without either, from the `nightly` release. The ISO carries
+the packages it was built from in `/opt/orbital/repo`, and `orbital-install` installs
+from them: an installation needs only Arch's mirrors, not a published Orbital
+repository. The installed system is updated from the `nightly` release.
 
 What is in it: `base`, `linux`, `linux-firmware`, what `orbital-install` needs
 (`arch-install-scripts`, `btrfs-progs`, `grub`, ...) and the desktop
@@ -21,7 +25,10 @@ boot. NetworkManager is enabled.
 (`airootfs/etc/orbital-dm.conf`, `[Autologin]`); the login screen comes back if the
 session ends. `orbital` has no password and may use `sudo` without one; `root` has an
 empty password, which is how a serial console is used in tests. Nothing listens on
-the network (no sshd). It is a live system: everything is gone at the next restart.
+the network (no sshd). Without a password a locked screen could not be opened, so
+the displays of the live session never go off by themselves and the compositor does
+not lock (`airootfs/etc/tmpfiles.d/orbital-live.conf`). It is a live system:
+everything is gone at the next restart.
 The accounts are made at boot by `systemd-sysusers` (`airootfs/etc/sysusers.d/`).
 
 The installer: `orbital-installer` opens at the start of the live session ("Install

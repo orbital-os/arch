@@ -4,6 +4,11 @@
 #
 #   ./tools/build-iso.sh [PROFILE_DIR] [OUT_DIR]     # defaults: iso out/iso
 #
+# With a repository of Orbital packages (ORBITAL_REPO_DIR; on x86_64, out/ when build.sh
+# left orbital.db there), the live system is built from those packages and the ISO
+# carries them in /opt/orbital/repo, where orbital-install takes them from: an
+# installation then needs Arch's mirrors only, not a published Orbital repository.
+#
 # The work directory (several GB) is under /var/tmp and removed afterwards.
 set -Eeuo pipefail
 here=$(cd "$(dirname "$0")/.." && pwd)
@@ -45,6 +50,28 @@ CUSTOMIZE
   ' "$profile/pacman.conf" > "$work/arm-pacman.conf"
   mv "$work/arm-pacman.conf" "$profile/pacman.conf"
   cp "$profile/pacman.conf" "$profile/airootfs/etc/pacman.conf"
+fi
+repo_dir=${ORBITAL_REPO_DIR:-}
+[[ -z $repo_dir && $(uname -m) == x86_64 && -s $here/out/orbital.db ]] && repo_dir=$here/out
+if [[ -n $repo_dir ]]; then
+  repo_dir=$(realpath "$repo_dir")
+  [[ -s $repo_dir/orbital.db ]] || { echo "$repo_dir has no orbital.db" >&2; exit 2; }
+  if [[ $profile != "$work/profile" ]]; then
+    cp -a "$profile" "$work/profile"
+    profile=$work/profile
+  fi
+  live_repo=$profile/airootfs/opt/orbital/repo
+  mkdir -p "$live_repo"
+  cp "$repo_dir"/*.pkg.tar.zst "$live_repo"/
+  cp "$repo_dir"/orbital.db "$repo_dir"/orbital.files "$live_repo"/
+  chmod -R a+rX "$profile/airootfs/opt"
+  awk -v repo="file://$repo_dir" '
+    /^\[/ { orbital = ($0 == "[orbital]") }
+    orbital && /^Server = / { print "Server = " repo; next }
+    { print }
+  ' "$profile/pacman.conf" > "$work/repo-pacman.conf"
+  mv "$work/repo-pacman.conf" "$profile/pacman.conf"
+  echo "Orbital packages from $repo_dir, copied to /opt/orbital/repo"
 fi
 mkdir -p "$out"
 mkarchiso -v -w "$work" -o "$out" "$profile"

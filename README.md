@@ -9,7 +9,7 @@ Add the repository to `/etc/pacman.conf` (unsigned for now):
 ```ini
 [orbital]
 SigLevel = Optional TrustAll
-Server = https://github.com/dot-linux/arch/releases/download/nightly
+Server = https://github.com/orbital-os/arch/releases/download/nightly
 ```
 
 Then:
