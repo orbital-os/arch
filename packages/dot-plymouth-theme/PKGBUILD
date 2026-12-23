@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-plymouth-theme
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS boot splash (Plymouth) and boot menu (GRUB) themes'
+pkgdesc='Orbital boot splash (Plymouth) and boot menu (GRUB) themes'
 arch=(any)
 url='https://github.com/dot-linux/plymouth-theme'
 license=('GPL-3.0-only' 'GPL-2.0-or-later')

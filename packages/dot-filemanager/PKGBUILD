@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-filemanager
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS file manager'
+pkgdesc='Orbital file manager'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/filemanager'
 license=('BSD-3-Clause')

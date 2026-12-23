@@ -1,5 +1,5 @@
-NAME="Orbital OS"
-PRETTY_NAME="Orbital OS"
+NAME="Orbital"
+PRETTY_NAME="Orbital"
 ID=dot
 ID_LIKE=arch
 BUILD_ID=rolling

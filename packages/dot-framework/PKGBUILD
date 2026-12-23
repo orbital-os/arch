@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-framework
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS system clients and services libraries (audio, network, Bluetooth, power, PDF)'
+pkgdesc='Orbital system clients and services libraries (audio, network, Bluetooth, power, PDF)'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/dot-framework'
 license=('BSD-3-Clause')

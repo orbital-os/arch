@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-desktop
 pkgver=1.0
 pkgrel=1
-pkgdesc='The Orbital OS desktop: installs every Orbital OS component'
+pkgdesc='The Orbital desktop: installs every Orbital component'
 arch=(any)
 url='https://github.com/dot-linux/dot'
 license=('BSD-3-Clause')

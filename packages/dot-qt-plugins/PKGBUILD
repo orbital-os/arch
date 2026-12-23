@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-qt-plugins
 pkgver=1.0
 pkgrel=1
-pkgdesc='Qt 6 platform plugins that make Qt applications look right on Orbital OS'
+pkgdesc='Qt 6 platform plugins that make Qt applications look right on Orbital'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/qt-plugins'
 license=('BSD-3-Clause')

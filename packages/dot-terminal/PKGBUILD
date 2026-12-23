@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-terminal
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS terminal emulator'
+pkgdesc='Orbital terminal emulator'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/terminal'
 license=('MIT')

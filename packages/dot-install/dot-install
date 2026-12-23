@@ -269,7 +269,7 @@ arch-chroot "$root" systemctl set-default graphical.target >&2
 # --- the boot loader
 step "installing the boot loader" 85
 grub_default=$root/etc/default/grub
-sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Orbital OS"/' "$grub_default"
+sed -i 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Orbital"/' "$grub_default"
 # The boot splash of dot-plymouth-theme: the plymouth hook in the initramfs and "splash"
 # on the kernel line, without the kernel's and systemd's messages over it.
 mkconf=$root/etc/mkinitcpio.conf

@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-dm
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS display manager: login screen and session start'
+pkgdesc='Orbital display manager: login screen and session start'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/dot-dm'
 license=('BSD-3-Clause')

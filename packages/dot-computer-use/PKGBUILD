@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-computer-use
 pkgver=1.0
 pkgrel=1
-pkgdesc='Lets MCP agents see and drive the Orbital OS desktop through the compositor'
+pkgdesc='Lets MCP agents see and drive the Orbital desktop through the compositor'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/dot-computer-use'
 license=('BSD-3-Clause')

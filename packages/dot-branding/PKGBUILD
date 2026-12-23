@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-branding
 pkgver=1.0
 pkgrel=1
-pkgdesc='Makes the system call itself Orbital OS: os-release and /etc/issue'
+pkgdesc='Makes the system call itself Orbital: os-release and /etc/issue'
 arch=(any)
 url='https://github.com/dot-linux/arch'
 license=('BSD-3-Clause')

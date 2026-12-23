@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-fastfetch
 pkgver=1.0
 pkgrel=1
-pkgdesc='fastfetch with the Orbital OS logo and an Orbital OS configuration'
+pkgdesc='fastfetch with the Orbital logo and an Orbital configuration'
 arch=(any)
 url='https://github.com/dot-linux/arch'
 license=('BSD-3-Clause')

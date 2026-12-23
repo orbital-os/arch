@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-store
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS Store: applications chosen by Orbital OS, installed and updated one at a time'
+pkgdesc='Orbital Store: applications chosen by Orbital, installed and updated one at a time'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux-apps/store-app'
 license=('BSD-3-Clause')

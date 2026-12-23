@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-immutable
 pkgver=1.0
 pkgrel=1
-pkgdesc='Read-only system for Orbital OS: dot-lock, dot-unlock, snapshots and a pacman wrapper that opens and closes it'
+pkgdesc='Read-only system for Orbital: dot-lock, dot-unlock, snapshots and a pacman wrapper that opens and closes it'
 arch=(any)
 url='https://github.com/dot-linux/arch'
 license=('BSD-3-Clause')

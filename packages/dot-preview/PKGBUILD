@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-preview
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS image and PDF viewer'
+pkgdesc='Orbital image and PDF viewer'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/preview'
 license=('BSD-3-Clause')

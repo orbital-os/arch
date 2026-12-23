@@ -2,7 +2,7 @@
 <!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
-  <vendor>Orbital OS</vendor>
+  <vendor>Orbital</vendor>
   <action id="org.dot.update.run">
     <description>Install updates and software</description>
     <message>Authentication is required to install updates or software</message>

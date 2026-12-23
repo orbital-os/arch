@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-calculator
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS calculator'
+pkgdesc='Orbital calculator'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/calculator'
 license=('BSD-3-Clause')

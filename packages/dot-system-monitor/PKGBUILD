@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-system-monitor
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS system monitor'
+pkgdesc='Orbital system monitor'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/system-monitor'
 license=('BSD-3-Clause')

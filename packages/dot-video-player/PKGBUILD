@@ -1,8 +1,8 @@
-# Maintainer: Orbital OS
+# Maintainer: Orbital
 pkgname=dot-video-player
 pkgver=1.0
 pkgrel=1
-pkgdesc='Orbital OS video player'
+pkgdesc='Orbital video player'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/video-player'
 license=('BSD-3-Clause')

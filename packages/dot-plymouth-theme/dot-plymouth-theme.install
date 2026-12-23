@@ -1,5 +1,5 @@
 post_install() {
-  # Make the Orbital OS splash the default unless the administrator chose another.
+  # Make the Orbital splash the default unless the administrator chose another.
   if ! grep -q '^Theme=' /etc/plymouth/plymouthd.conf 2>/dev/null; then
     plymouth-set-default-theme dot-logo 2>/dev/null || true
   fi
