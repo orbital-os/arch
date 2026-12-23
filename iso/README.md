@@ -3,7 +3,7 @@
 The profile of the live ISO, built with `mkarchiso` (package `archiso`):
 
 ```
-sudo ./tools/build-iso.sh            # iso/ -> out/iso/dot-<date>-x86_64.iso
+sudo ./tools/build-iso.sh            # iso/ -> out/iso/orbital-<date>-x86_64.iso
 ```
 
 Run it as root on Arch Linux, or in an `archlinux` container started with
@@ -17,9 +17,9 @@ boot. NetworkManager is enabled.
 
 ## The live session
 
-`orbital-dm` is enabled and logs the user `dot` in by itself once per boot
+`orbital-dm` is enabled and logs the user `orbital` in by itself once per boot
 (`airootfs/etc/orbital-dm.conf`, `[Autologin]`); the login screen comes back if the
-session ends. `dot` has no password and may use `sudo` without one; `root` has an
+session ends. `orbital` has no password and may use `sudo` without one; `root` has an
 empty password, which is how a serial console is used in tests. Nothing listens on
 the network (no sshd). It is a live system: everything is gone at the next restart.
 The accounts are made at boot by `systemd-sysusers` (`airootfs/etc/sysusers.d/`).
@@ -33,10 +33,10 @@ pacman checks Arch's packages with is made at boot (`pacman-init.service`).
 ## Testing
 
 ```
-tools/test-iso.py out/iso/dot-*.iso --mode kernel   # serial console, asks the system
-tools/test-iso.py out/iso/dot-*.iso --mode bios     # syslinux, screen only
-tools/test-iso.py out/iso/dot-*.iso --mode uefi     # GRUB (needs OVMF), screen only
-sudo tools/test-install-from-iso.py out/iso/dot-*.iso  # installs onto a virtual disk, boots it
+tools/test-iso.py out/iso/orbital-*.iso --mode kernel   # serial console, asks the system
+tools/test-iso.py out/iso/orbital-*.iso --mode bios     # syslinux, screen only
+tools/test-iso.py out/iso/orbital-*.iso --mode uefi     # GRUB (needs OVMF), screen only
+sudo tools/test-install-from-iso.py out/iso/orbital-*.iso  # installs onto a virtual disk, boots it
 ```
 
 Run on a machine with QEMU and KVM. Results on the test VM (2026-12-02, ISO of
@@ -44,7 +44,7 @@ Run on a machine with QEMU and KVM. Results on the test VM (2026-12-02, ISO of
 
 | Mode | What passed |
 |---|---|
-| kernel | login prompt on the serial console; the user `dot` is logged in with a **wayland** session and `orbital-compositor` runs; no failed unit; the screen has a picture (1280x800, 9498 colours) |
+| kernel | login prompt on the serial console; the user `orbital` is logged in with a **wayland** session and `orbital-compositor` runs; no failed unit; the screen has a picture (1280x800, 9498 colours) |
 | bios | the screen has a picture (1280x800, 10659 colours) |
 | uefi | the screen has a picture (1280x800, 10660 colours) |
 
@@ -79,7 +79,7 @@ reads is left out:
 | What | How | Effect |
 |---|---|---|
 | `usr/share/doc`, `man`, `info`, `gtk-doc` | `NoExtract` in `pacman.conf` | man pages are not on the live system (`--help` is) |
-| `usr/share/locale` | `NoExtract`, except `en*`, `id*` and every `dot-*.mo` | Orbital keeps all of its own translations; other packages only English and Indonesian |
+| `usr/share/locale` | `NoExtract`, except `en*`, `id*` and every `orbital-*.mo` | Orbital keeps all of its own translations; other packages only English and Indonesian |
 | fonts | `NoExtract` of the CJK Serif, the four lightest CJK Sans weights (Black, DemiLight, Light, Thin) and the 102 historical or rare Noto script families | 178 MiB smaller image; Latin, every living script, the Mono, Math and Symbols fonts and the emoji stay |
 | initramfs | one image, `zstd -19`, the hooks `base udev modconf archiso block filesystems` | no fallback copy |
 | root image | EROFS, LZMA level 109, 128 KiB clusters (`-zlzma,109 -C 131072`) | 125 MiB smaller than the same image with default clusters (see the measurements) |
@@ -136,6 +136,6 @@ is installed. `orbital-install` still installs the whole `linux-firmware` on the
 The base list and the rest are decided in ADR 0006 (draft, in the docs).
 
 The boot test, on the first and on every later build: the kernel and initramfs of
-the ISO, started with QEMU and KVM and the ISO as the CD drive, reach `dot login:`
+the ISO, started with QEMU and KVM and the ISO as the CD drive, reach `orbital login:`
 with no failed unit (serial console).
 The BIOS (syslinux) and UEFI (GRUB) boot menus themselves were not booted.
