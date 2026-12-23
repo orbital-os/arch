@@ -95,7 +95,7 @@ def main():
     ap.add_argument("--splash-at", type=int, default=15, help="seconds after start to look for the splash (bios, uefi)")
     args = ap.parse_args()
 
-    tmp = tempfile.mkdtemp(prefix="dot-iso-test.")
+    tmp = tempfile.mkdtemp(prefix="orbital-iso-test.")
     ser, mon = f"{tmp}/serial.sock", f"{tmp}/monitor.sock"
     qemu = ["qemu-system-x86_64", "-enable-kvm", "-m", "4G", "-smp", "2", "-vga", "std",
             "-display", "none", "-no-reboot",
@@ -109,7 +109,7 @@ def main():
                         "dot/boot/x86_64/initramfs-linux.img"], check=True)
         qemu += ["-kernel", f"{tmp}/dot/boot/x86_64/vmlinuz-linux",
                  "-initrd", f"{tmp}/dot/boot/x86_64/initramfs-linux.img",
-                 "-append", "archisobasedir=dot archisodevice=/dev/sr0 console=ttyS0,115200 console=tty0"]
+                 "-append", "archisobasedir=orbital archisodevice=/dev/sr0 console=ttyS0,115200 console=tty0"]
     elif args.mode == "uefi":
         code = next((p for p in ("/usr/share/edk2/x64/OVMF_CODE.4m.fd", "/usr/share/edk2/x64/OVMF_CODE.fd",
                                  "/usr/share/OVMF/OVMF_CODE.fd") if os.path.exists(p)), None)
@@ -149,7 +149,7 @@ def main():
             session = ""
             end = time.time() + args.wait
             while time.time() < end:
-                session = run("loginctl list-sessions --no-legend; pgrep -x dot-compositor >/dev/null && echo COMPOSITOR")
+                session = run("loginctl list-sessions --no-legend; pgrep -x orbital-compositor >/dev/null && echo COMPOSITOR")
                 if "dot" in session and "COMPOSITOR" in session:
                     break
                 time.sleep(5)
@@ -161,8 +161,8 @@ def main():
             kind = run("loginctl show-session $(loginctl list-sessions --no-legend | awk '$3==\"dot\"{print $1; exit}') -p Type -p State -p Active")
             check("the session is a wayland one", "Type=wayland" in kind, kind.strip().replace("\n", " ")[-100:])
             time.sleep(10)
-            log = run("journalctl -u dot-dm -b --no-pager -p warning | tail -8; echo END")
-            print("---- dot-dm warnings and errors:\n" + "\n".join(
+            log = run("journalctl -u orbital-dm -b --no-pager -p warning | tail -8; echo END")
+            print("---- orbital-dm warnings and errors:\n" + "\n".join(
                 l for l in log.splitlines() if "END" not in l and "__DONE__" not in l).strip())
         else:
             # The splash: mostly black with the anti-aliased logo (a text console or a boot

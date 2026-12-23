@@ -3,12 +3,12 @@
 # The profile of the Orbital live ISO (archiso). See ADR 0003 (two ISOs) and the
 # size notes in README.md next to this file.
 
-iso_name="dot"
-iso_label="DOT_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
+iso_name="orbital"
+iso_label="ORBITAL_$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y%m)"
 iso_publisher="Orbital"
 iso_application="Orbital live"
 iso_version="$(date --date="@${SOURCE_DATE_EPOCH:-$(date +%s)}" +%Y.%m.%d)"
-install_dir="dot"
+install_dir="orbital"
 bootmodes=('bios.syslinux'
            'uefi.grub')
 pacman_conf="pacman.conf"

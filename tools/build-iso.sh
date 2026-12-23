@@ -11,7 +11,7 @@ profile=$(realpath "${1:-$here/iso}")
 out=${2:-$here/out/iso}
 [[ $EUID -eq 0 ]] || { echo "run as root" >&2; exit 2; }
 command -v mkarchiso >/dev/null || { echo "mkarchiso is missing: pacman -S archiso" >&2; exit 2; }
-work=$(mktemp -d /var/tmp/dot-iso.XXXXXX)
+work=$(mktemp -d /var/tmp/orbital-iso.XXXXXX)
 trap 'rm -rf "$work"' EXIT
 mkdir -p "$out"
 mkarchiso -v -w "$work" -o "$out" "$profile"

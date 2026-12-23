@@ -1,6 +1,6 @@
 NAME="Orbital"
 PRETTY_NAME="Orbital"
-ID=dot
+ID=orbital
 ID_LIKE=arch
 BUILD_ID=rolling
 ANSI_COLOR="38;2;230;237;247"

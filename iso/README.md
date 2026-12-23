@@ -7,27 +7,27 @@ sudo ./tools/build-iso.sh            # iso/ -> out/iso/dot-<date>-x86_64.iso
 ```
 
 Run it as root on Arch Linux, or in an `archlinux` container started with
-`--privileged`. It needs the network (the `[dot]` repository is the `nightly`
+`--privileged`. It needs the network (the `[orbital]` repository is the `nightly`
 release) and about 8 GB of free space in `/var/tmp`.
 
-What is in it: `base`, `linux`, `linux-firmware`, what `dot-install` needs
+What is in it: `base`, `linux`, `linux-firmware`, what `orbital-install` needs
 (`arch-install-scripts`, `btrfs-progs`, `grub`, ...) and the desktop
-(`dot-desktop`, `dot-install`, `dot-update`). BIOS (syslinux) and UEFI (GRUB)
+(`orbital-desktop`, `orbital-install`, `orbital-update`). BIOS (syslinux) and UEFI (GRUB)
 boot. NetworkManager is enabled.
 
 ## The live session
 
-`dot-dm` is enabled and logs the user `dot` in by itself once per boot
-(`airootfs/etc/dot-dm.conf`, `[Autologin]`); the login screen comes back if the
+`orbital-dm` is enabled and logs the user `dot` in by itself once per boot
+(`airootfs/etc/orbital-dm.conf`, `[Autologin]`); the login screen comes back if the
 session ends. `dot` has no password and may use `sudo` without one; `root` has an
 empty password, which is how a serial console is used in tests. Nothing listens on
 the network (no sshd). It is a live system: everything is gone at the next restart.
 The accounts are made at boot by `systemd-sysusers` (`airootfs/etc/sysusers.d/`).
 
-The installer: `dot-installer` opens at the start of the live session ("Install
-Orbital" in the launcher brings it back); its service `dot-installer-service` runs
-`dot-install` as root and passes its progress to the window. It erases the whole
-disk; choosing partitions is hidden until `dot-install` can do it. The keyring that
+The installer: `orbital-installer` opens at the start of the live session ("Install
+Orbital" in the launcher brings it back); its service `orbital-installer-service` runs
+`orbital-install` as root and passes its progress to the window. It erases the whole
+disk; choosing partitions is hidden until `orbital-install` can do it. The keyring that
 pacman checks Arch's packages with is made at boot (`pacman-init.service`).
 
 ## Testing
@@ -44,7 +44,7 @@ Run on a machine with QEMU and KVM. Results on the test VM (2026-12-02, ISO of
 
 | Mode | What passed |
 |---|---|
-| kernel | login prompt on the serial console; the user `dot` is logged in with a **wayland** session and `dot-compositor` runs; no failed unit; the screen has a picture (1280x800, 9498 colours) |
+| kernel | login prompt on the serial console; the user `dot` is logged in with a **wayland** session and `orbital-compositor` runs; no failed unit; the screen has a picture (1280x800, 9498 colours) |
 | bios | the screen has a picture (1280x800, 10659 colours) |
 | uefi | the screen has a picture (1280x800, 10660 colours) |
 
@@ -55,20 +55,20 @@ do not have a serial console in the test, so the session in them is not asked.
 One warning is logged: `gkr-pam: couldn't unlock the login keyring`, expected
 with an automatic login (there is no password to unlock it).
 
-`test-install-from-iso.py` (2026-12-02, ISO of 1136 MiB, `dot-installer` r24,
-`dot-install` r35): the live system lists the blank 20 GB virtual disk and not the
+`test-install-from-iso.py` (2026-12-02, ISO of 1136 MiB, `orbital-installer` r24,
+`orbital-install` r35): the live system lists the blank 20 GB virtual disk and not the
 live medium; `org.orbital.Installer.Install` is accepted (through a polkit rule for the
-test, because a serial login is not an active local session); `dot-install` goes
+test, because a serial login is not an active local session); `orbital-install` goes
 through every phase and the service logs `Installed.`; 1032 Progress signals and
 Finished reach the bus. The installed disk then boots: with its own kernel and the
-serial console, the new user logs in, `dot-dm` runs the login screen with
-`dot-compositor`, no unit failed, `/usr` is read-only, the full name is the one
+serial console, the new user logs in, `orbital-dm` runs the login screen with
+`orbital-compositor`, no unit failed, `/usr` is read-only, the full name is the one
 given; through its own GRUB, **BIOS and UEFI** both reach a screen with a picture
 (about 10300 colours). One check failed: in the run with the serial console the
 screen had 4 colours (a text console), not yet explained; the BIOS and UEFI boots
 of the same disk show a picture. Nobody clicked through the installer's window or
 looked at a screen. The first run failed at the package step: the live system had
-no pacman keyring, fixed by `pacman-init.service` (and `dot-install` now makes one
+no pacman keyring, fixed by `pacman-init.service` (and `orbital-install` now makes one
 when the system it runs on has none, published with the next build).
 
 ## Keeping it small
@@ -132,7 +132,7 @@ get it online (`amd`, `amdgpu`, `atheros`, `broadcom`, `cirrus`, `intel`,
 `mediatek`, `other`, `radeon`, `realtek`, `ti`, `whence`), not the whole
 `linux-firmware`. Only `linux-firmware-nvidia` is left out: on an NVIDIA machine
 the live session runs without the accelerated driver (slower) until the firmware
-is installed. `dot-install` still installs the whole `linux-firmware` on the disk.
+is installed. `orbital-install` still installs the whole `linux-firmware` on the disk.
 The base list and the rest are decided in ADR 0006 (draft, in the docs).
 
 The boot test, on the first and on every later build: the kernel and initramfs of

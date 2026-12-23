@@ -1,0 +1,28 @@
+# Maintainer: Orbital
+pkgname=orbital-wallpapers
+pkgver=1.0
+pkgrel=1
+pkgdesc='Orbital wallpapers and account pictures'
+arch=(any)
+url='https://github.com/dot-linux/wallpapers'
+license=('LicenseRef-Unsplash')
+makedepends=('cmake' 'git' 'ninja')
+options=('!debug')
+source=("git+https://github.com/dot-linux/wallpapers.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd wallpapers
+  printf '1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cmake -S wallpapers -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_LIBEXECDIR=lib 
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 wallpapers/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

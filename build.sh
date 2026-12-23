@@ -6,7 +6,7 @@
 #
 # --setup prepares a throwaway Arch container (run it as root there): installs the
 # tools, creates the build user, then builds as that user. Without package names it
-# builds everything in build-order, skipping dot-webkit which is not packaged yet.
+# builds everything in build-order, skipping orbital-webkit which is not packaged yet.
 set -Eeuo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -22,7 +22,7 @@ if [[ "${1:-}" == --setup ]]; then
 fi
 
 # Not under $HOME: pacman downloads as an unprivileged user that cannot enter it.
-REPO=${REPO_DIR:-/var/tmp/dot-local}
+REPO=${REPO_DIR:-/var/tmp/orbital-local}
 OUT="$HERE/out"
 sudo mkdir -p "$REPO"
 sudo chown "$(id -u):$(id -g)" "$REPO"
@@ -32,10 +32,10 @@ mkdir -p "$OUT"
 # pacman can only sync the repository once its database exists, so it joins
 # pacman.conf after the first package has been added.
 enable_repo() {
-  grep -q '^\[dot-local\]' /etc/pacman.conf ||
-    printf '\n[dot-local]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$REPO" | sudo tee -a /etc/pacman.conf >/dev/null
+  grep -q '^\[orbital-local\]' /etc/pacman.conf ||
+    printf '\n[orbital-local]\nSigLevel = Optional TrustAll\nServer = file://%s\n' "$REPO" | sudo tee -a /etc/pacman.conf >/dev/null
 }
-[[ -e "$REPO/dot-local.db.tar.gz" ]] && enable_repo
+[[ -e "$REPO/orbital-local.db.tar.gz" ]] && enable_repo
 
 if [[ $# -gt 0 ]]; then
   packages=("$@")
@@ -57,7 +57,7 @@ for p in "${packages[@]}"; do
   if [[ $built == 1 ]]; then
     for f in "$dir"/*.pkg.tar.zst; do
       cp "$f" "$REPO/" && cp "$f" "$OUT/"
-      repo-add -q "$REPO/dot-local.db.tar.gz" "$REPO/$(basename "$f")"
+      repo-add -q "$REPO/orbital-local.db.tar.gz" "$REPO/$(basename "$f")"
     done
     enable_repo
   else
@@ -72,10 +72,10 @@ done
 
 # The published repository is named dot.
 if ls "$OUT"/*.pkg.tar.zst >/dev/null 2>&1; then
-  rm -f "$OUT"/dot.db* "$OUT"/dot.files*
-  repo-add -q "$OUT/dot.db.tar.gz" "$OUT"/*.pkg.tar.zst
+  rm -f "$OUT"/orbital.db* "$OUT"/orbital.files*
+  repo-add -q "$OUT/orbital.db.tar.gz" "$OUT"/*.pkg.tar.zst
   # Release assets must be files, not the symlinks repo-add leaves.
-  rm -f "$OUT/dot.db" "$OUT/dot.files"
-  cp "$OUT/dot.db.tar.gz" "$OUT/dot.db"; cp "$OUT/dot.files.tar.gz" "$OUT/dot.files"
+  rm -f "$OUT/orbital.db" "$OUT/orbital.files"
+  cp "$OUT/orbital.db.tar.gz" "$OUT/orbital.db"; cp "$OUT/orbital.files.tar.gz" "$OUT/orbital.files"
 fi
 ((${#failed[@]} == 0)) || { echo "Failed: ${failed[*]}"; exit 1; }

@@ -17,7 +17,7 @@ set -Eeuo pipefail
 DEV=$(findmnt -no SOURCE / | sed 's/\[.*//')
 [[ $(findmnt -no FSTYPE /) == btrfs ]] || { echo "the root is not btrfs" >&2; exit 1; }
 UUID=$(blkid -s UUID -o value "$DEV")
-TOP=/mnt/dot-top
+TOP=/mnt/orbital-top
 mkdir -p "$TOP"
 mountpoint -q "$TOP" || mount -o subvolid=5 "$DEV" "$TOP"
 trap 'umount "$TOP" 2>/dev/null || true' EXIT

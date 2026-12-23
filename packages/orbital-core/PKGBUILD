@@ -1,0 +1,33 @@
+# Maintainer: Orbital
+pkgname=orbital-core
+pkgver=1.0
+pkgrel=1
+pkgdesc='Orbital core services: appearance, sessions, policies, screen recording'
+arch=(x86_64 aarch64)
+url='https://github.com/dot-linux/dot-core'
+license=('BSD-3-Clause')
+depends=('orbital-toolkit' 'orbital-framework' 'accountsservice' 'acl' 'orbital-update' 'polkit' 'gsettings-desktop-schemas' 'wayland' 'ffmpeg' 'libva' 'libdrm' 'mesa' 'systemd-libs' 'fontconfig' 'icu' 'pipewire')
+makedepends=('cmake' 'pkgconf' 'wayland-protocols' 'git' 'ninja')
+optdepends=('libva-mesa-driver: hardware video decoding')
+options=('!debug')
+source=(orbital-core.tmpfiles "orbital-core::git+https://github.com/dot-linux/dot-core.git#branch=main")
+sha256sums=('SKIP' 'SKIP')
+
+pkgver() {
+  cd orbital-core
+  printf '1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cmake -S orbital-core -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  install -Dm644 "$srcdir/orbital-core.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/orbital-core.conf"
+  install -dm2775 "$pkgdir/Applications"
+  install -dm1777 "$pkgdir/Volumes"
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 orbital-core/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

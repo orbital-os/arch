@@ -1,0 +1,33 @@
+# Maintainer: Orbital
+pkgname=orbital-dm
+pkgver=1.0
+pkgrel=1
+pkgdesc='Orbital display manager: login screen and session start'
+arch=(x86_64 aarch64)
+url='https://github.com/dot-linux/dot-dm'
+license=('BSD-3-Clause')
+depends=('orbital-toolkit' 'orbital-compositor' 'pam' 'systemd-libs')
+makedepends=('cmake' 'pkgconf' 'git' 'ninja')
+options=('!debug')
+source=(orbital-dm.sysusers orbital-dm.tmpfiles orbital-dm.pam orbital-dm-greeter.pam "orbital-dm::git+https://github.com/dot-linux/dot-dm.git#branch=main")
+sha256sums=('SKIP' 'SKIP' 'SKIP' 'SKIP' 'SKIP')
+
+pkgver() {
+  cd orbital-dm
+  printf '1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cmake -S orbital-dm -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  install -Dm644 "$srcdir/orbital-dm.sysusers" "$pkgdir/usr/lib/sysusers.d/orbital-dm.conf"
+  install -Dm644 "$srcdir/orbital-dm.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/orbital-dm.conf"
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 "$srcdir/orbital-dm.pam" "$pkgdir/etc/pam.d/orbital-dm"
+  install -Dm644 "$srcdir/orbital-dm-greeter.pam" "$pkgdir/etc/pam.d/orbital-dm-greeter"
+  install -Dm644 orbital-dm/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

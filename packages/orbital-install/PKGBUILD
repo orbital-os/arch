@@ -1,0 +1,20 @@
+# Maintainer: Orbital
+pkgname=orbital-install
+pkgver=1.0
+pkgrel=1
+pkgdesc='Installs Orbital on a disk or into an image: GPT, btrfs subvolumes of ADR 0002, GRUB for BIOS and UEFI, the Orbital desktop'
+arch=(any)
+url='https://github.com/dot-linux/arch'
+license=('BSD-3-Clause')
+depends=('arch-install-scripts' 'btrfs-progs' 'dosfstools' 'gptfdisk' 'util-linux' 'grub' 'pacman' 'coreutils')
+options=('!debug')
+source=(orbital-install)
+sha256sums=('SKIP')
+
+package() {
+  install -Dm755 orbital-install -t "$pkgdir/usr/bin"
+}
+
+pkgver() {
+  printf '1.0.r%s' "$(git -C "$startdir" rev-list --count HEAD)"
+}

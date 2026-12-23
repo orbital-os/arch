@@ -1,0 +1,22 @@
+# Maintainer: Orbital
+pkgname=orbital-update
+pkgver=1.0
+pkgrel=1
+pkgdesc='Update tool of Orbital: lists and installs updates and software for the desktop (replaces PackageKit)'
+arch=(any)
+url='https://github.com/dot-linux/arch'
+license=('BSD-3-Clause')
+depends=('pacman' 'pacman-contrib' 'polkit')
+options=('!debug')
+source=(orbital-update org.orbital.update.policy 95-orbital-store.hook)
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm755 orbital-update -t "$pkgdir/usr/bin"
+  install -Dm644 org.orbital.update.policy -t "$pkgdir/usr/share/polkit-1/actions"
+  install -Dm644 95-orbital-store.hook -t "$pkgdir/usr/share/libalpm/hooks"
+}
+
+pkgver() {
+  printf '1.0.r%s' "$(git -C "$startdir" rev-list --count HEAD)"
+}

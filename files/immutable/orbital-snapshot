@@ -1,0 +1,88 @@
+#!/usr/bin/bash
+# orbital-snapshot: read-only snapshots of the system in /.snapshots, kept for rollback.
+#
+#   orbital-snapshot [reason]      take one (pacman does this before every transaction)
+#   orbital-snapshot list          show them, newest last
+#   orbital-snapshot rollback NAME make NAME the system at the next boot ("latest" is the newest,
+#                              "booted" is the snapshot you booted from the GRUB menu)
+#   orbital-snapshot clean [--yes] delete the systems that rollbacks left behind (@before-rollback-*)
+#   orbital-snapshot grub          rewrite the GRUB menu, which lists the snapshots
+#
+# A snapshot holds the system subvolume. The package database lives in /var, which a
+# rollback does not touch, so each snapshot carries a copy of it and a rollback puts that copy back.
+set -Eeuo pipefail
+
+DIR=/.snapshots
+DBS=$DIR/.pacman-db
+KEEP=${ORBITAL_SNAPSHOTS_KEEP:-8}
+TOP=/run/orbital-top   # a tmpfs: this also works while booted from a read-only snapshot
+
+need_root() { [[ $EUID == 0 ]] || { echo "orbital-snapshot: run it as root" >&2; exit 1; }; }
+names() { ls -1 "$DIR" 2>/dev/null | sort; }
+
+case ${1:-} in
+  list) names; exit 0 ;;
+  grub)
+    need_root
+    command -v grub-mkconfig >/dev/null && [[ -f /boot/grub/grub.cfg ]] || exit 0
+    relock=0
+    if ! touch /boot/.orbital-grub 2>/dev/null; then /usr/bin/orbital-readonly hook-pre; relock=1; fi
+    rm -f /boot/.orbital-grub
+    grub-mkconfig -o /boot/grub/grub.cfg 2>&1 | grep -E "^(Found|Warning|error)" | grep -v "Found .*\(linux\|initrd\)" || true
+    [[ $relock == 1 ]] && /usr/bin/orbital-readonly hook-post
+    exit 0 ;;
+  clean)
+    need_root
+    dev=$(findmnt -no SOURCE / | sed 's/\[.*//')
+    mkdir -p "$TOP"; mountpoint -q "$TOP" || mount -o subvolid=5 "$dev" "$TOP"
+    trap 'umount "$TOP" 2>/dev/null || true' EXIT
+    mapfile -t old < <(ls -1 "$TOP" | grep '^@before-rollback-' || true)
+    [[ ${#old[@]} -gt 0 ]] || { echo "Nothing to clean."; exit 0; }
+    printf 'These systems from earlier rollbacks would be deleted:\n'; printf '  %s\n' "${old[@]}"
+    if [[ ${2:-} != --yes ]]; then read -r -p "Delete them? [y/N] " a; [[ $a == [yY]* ]] || { echo "Left as they are."; exit 0; }; fi
+    for sv in "${old[@]}"; do btrfs subvolume delete "$TOP/$sv" >/dev/null; done
+    echo "Deleted ${#old[@]}."
+    exit 0 ;;
+  rollback)
+    need_root
+    name=${2:?usage: orbital-snapshot rollback NAME}
+    [[ $name == latest ]] && name=$(names | tail -1)
+    if [[ $name == booted ]]; then
+      name=$(findmnt -no SOURCE / | sed -n 's|.*\[/@snapshots/\(.*\)\]|\1|p')
+      [[ -n $name ]] || { echo "orbital-snapshot: this system was not booted from a snapshot" >&2; exit 1; }
+    fi
+    [[ -d $DIR/$name ]] || { echo "orbital-snapshot: no snapshot named $name" >&2; exit 1; }
+    [[ -d $DBS/$name ]] || { echo "orbital-snapshot: $name has no package database copy; it cannot be rolled back safely" >&2; exit 1; }
+
+    echo "Rolling back to $name. The current system is kept as a snapshot and as a subvolume."
+    "$0" before-rollback
+    dev=$(findmnt -no SOURCE / | sed 's/\[.*//')
+    mkdir -p "$TOP"; mountpoint -q "$TOP" || mount -o subvolid=5 "$dev" "$TOP"
+    trap 'umount "$TOP" 2>/dev/null || true' EXIT
+    stamp=$(date +%Y%m%d-%H%M%S)
+    btrfs subvolume snapshot "$DIR/$name" "$TOP/@new" >/dev/null
+    # Package database of that moment, so pacman agrees with what is installed.
+    rm -rf /var/lib/pacman/local
+    cp -a --reflink=auto "$DBS/$name/local" /var/lib/pacman/local
+    id=$(btrfs subvolume list "$TOP" | awk '$NF=="@new" {print $2}')
+    btrfs subvolume set-default "$id" "$TOP"
+    mv "$TOP/@" "$TOP/@before-rollback-$stamp"
+    mv "$TOP/@new" "$TOP/@"
+    sync
+    echo "Done. Restart to boot $name. The system before is the subvolume @before-rollback-$stamp."
+    exit 0 ;;
+esac
+
+need_root
+# Without the snapshots subvolume (another file system, an installer image) there is nothing to do.
+mountpoint -q "$DIR" && [[ $(findmnt -no FSTYPE /) == btrfs ]] || exit 0
+
+name=$(date +%Y%m%d-%H%M%S)-${1:-manual}
+btrfs subvolume snapshot -r / "$DIR/$name" >/dev/null
+mkdir -p "$DBS/$name"
+cp -a --reflink=auto /var/lib/pacman/local "$DBS/$name/local"
+echo "orbital-snapshot: $name"
+
+# Keep the newest $KEEP.
+mapfile -t old < <(names | head -n -"$KEEP")
+for s in "${old[@]}"; do btrfs subvolume delete "$DIR/$s" >/dev/null; rm -rf "${DBS:?}/$s"; done

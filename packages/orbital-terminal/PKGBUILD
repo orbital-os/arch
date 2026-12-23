@@ -1,0 +1,29 @@
+# Maintainer: Orbital
+pkgname=orbital-terminal
+pkgver=1.0
+pkgrel=1
+pkgdesc='Orbital terminal emulator'
+arch=(x86_64 aarch64)
+url='https://github.com/dot-linux/terminal'
+license=('MIT')
+depends=('orbital-toolkit' 'pcre2' 'libxkbcommon')
+makedepends=('cmake' 'pkgconf' 'orbital-ghostty-vt' 'git' 'ninja')
+options=('!debug')
+source=("git+https://github.com/dot-linux/terminal.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd terminal
+  printf '1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cmake -S terminal -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 terminal/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

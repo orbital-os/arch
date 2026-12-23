@@ -1,0 +1,22 @@
+# Maintainer: Orbital
+pkgname=orbital-branding
+pkgver=1.0
+pkgrel=1
+pkgdesc='Makes the system call itself Orbital: os-release and /etc/issue'
+arch=(any)
+url='https://github.com/dot-linux/arch'
+license=('BSD-3-Clause')
+depends=('filesystem')
+options=('!debug')
+source=(os-release orbital-branding 10-orbital-branding.hook)
+sha256sums=('SKIP' 'SKIP' 'SKIP')
+
+package() {
+  install -Dm644 os-release "$pkgdir/usr/share/orbital/os-release"
+  install -Dm755 orbital-branding "$pkgdir/usr/bin/orbital-branding"
+  install -Dm644 10-orbital-branding.hook -t "$pkgdir/usr/share/libalpm/hooks"
+}
+
+pkgver() {
+  printf '1.0.r%s' "$(git -C "$startdir" rev-list --count HEAD)"
+}

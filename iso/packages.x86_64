@@ -20,7 +20,7 @@ linux-firmware-whence
 mkinitcpio
 mkinitcpio-archiso
 syslinux
-# what the live session and dot-install need
+# what the live session and orbital-install need
 sudo
 arch-install-scripts
 btrfs-progs
@@ -28,8 +28,8 @@ dosfstools
 gptfdisk
 grub
 efibootmgr
-# the desktop, from the [dot] repository
-dot-desktop
-dot-install
-dot-installer
-dot-update
+# the desktop, from the [orbital] repository
+orbital-desktop
+orbital-install
+orbital-installer
+orbital-update

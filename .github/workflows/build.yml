@@ -64,4 +64,4 @@ jobs:
         run: |
           gh release view nightly >/dev/null 2>&1 || gh release create nightly --prerelease \
             --title "Nightly packages" --notes "Arch packages built by the Build workflow; a pacman repository named dot."
-          gh release upload nightly out/*.pkg.tar.zst out/dot.db out/dot.files --clobber
+          gh release upload nightly out/*.pkg.tar.zst out/orbital.db out/orbital.files --clobber

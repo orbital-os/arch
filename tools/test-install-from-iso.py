@@ -105,7 +105,7 @@ def main():
     if os.geteuid() != 0:
         sys.exit("run as root")
 
-    tmp = tempfile.mkdtemp(prefix="dot-install-test.", dir="/var/tmp")
+    tmp = tempfile.mkdtemp(prefix="orbital-install-test.", dir="/var/tmp")
     disk = f"{tmp}/disk.img"
     subprocess.run(["truncate", "-s", "20G", disk], check=True)
     subprocess.run(["bsdtar", "-xf", args.iso, "-C", tmp, "dot/boot/x86_64/vmlinuz-linux",
@@ -117,7 +117,7 @@ def main():
             "-drive", f"file={args.iso},media=cdrom,readonly=on",
             "-drive", f"file={disk},if=virtio,format=raw",
             "-kernel", f"{tmp}/dot/boot/x86_64/vmlinuz-linux", "-initrd", f"{tmp}/dot/boot/x86_64/initramfs-linux.img",
-            "-append", "archisobasedir=dot archisodevice=/dev/sr0 console=ttyS0,115200 console=tty0"])
+            "-append", "archisobasedir=orbital archisodevice=/dev/sr0 console=ttyS0,115200 console=tty0"])
         check("the live system boots to a login prompt", live.login("root"))
         # The window's own polkit action needs a local, active session, which a serial login is not.
         live.run("printf '%s\\n' 'polkit.addRule(function(a, s) { if (a.id == \"org.orbital.installer.install\") "
@@ -129,7 +129,7 @@ def main():
                 break
             time.sleep(5)
         check("the live system is online", "ONLINE" in online)
-        live.run("systemctl start dot-installer.service; sleep 2; systemctl is-active dot-installer.service")
+        live.run("systemctl start orbital-installer.service; sleep 2; systemctl is-active orbital-installer.service")
         disks = live.run("busctl --system call org.orbital.Installer /org/orbital/Installer org.orbital.Installer GetDisks")
         # The blank disk is the only virtio one; the live medium (sr0) must not be offered.
         target = (re.findall(r'"path" s "(/dev/vd[a-z])"', disks) or [""])[0]
@@ -139,24 +139,24 @@ def main():
         time.sleep(2)
         call = live.run("busctl --system call org.orbital.Installer /org/orbital/Installer org.orbital.Installer Install "
                         f"'a{{sv}}' 6 disk s {target or '/dev/vda'} fullName s 'Test User' userName s tester "
-                        "password s 's3cret' hostName s dot-test timeZone s Asia/Jakarta")
+                        "password s 's3cret' hostName s orbital-test timeZone s Asia/Jakarta")
         check("Install is accepted", "__DONE__0" in call, re.sub(r"\s+", " ", call)[-100:])
         # The service's log says how it ended: "Installed." or "Failed: ...".
         log = ""
         end = time.time() + 1800
         while time.time() < end:
-            log = live.run("grep -E '^(Installed\\.|Failed:)' /var/log/dot-installer.log", 20)
+            log = live.run("grep -E '^(Installed\\.|Failed:)' /var/log/orbital-installer.log", 20)
             if re.search(r"^(Installed\.|Failed: )", log, re.M):
                 break
             time.sleep(15)
         installed = bool(re.search(r"^Installed\.", log, re.M))
         if not installed:
-            tail = live.run("grep -av '^progress' /var/log/dot-installer.log | tail -25", 20)
+            tail = live.run("grep -av '^progress' /var/log/orbital-installer.log | tail -25", 20)
             print("---- the end of the installer's log:\n" + "\n".join(
                 l[:200] for l in tail.splitlines() if "__DONE__" not in l and "grep -av" not in l))
         check("the installation finishes with success", installed, re.sub(r"\s+", " ", log)[-160:])
-        phases = live.run("grep -aP '^phase\\t' /var/log/dot-installer.log | cut -f2 | tr '\\n' ','", 20)
-        check("dot-install went through every phase",
+        phases = live.run("grep -aP '^phase\\t' /var/log/orbital-installer.log | cut -f2 | tr '\\n' ','", 20)
+        check("orbital-install went through every phase",
               all(x in phases for x in ("partitioning", "installing the system", "configuring", "installing the boot loader", "done")),
               re.sub(r"\s+", " ", phases)[-120:])
         signals = live.run('echo "FIN=$(grep -c Finished /tmp/signals.json) PROG=$(grep -c Progress /tmp/signals.json)"', 20)
@@ -197,7 +197,7 @@ def main():
             greeter = ""
             end = time.time() + args.wait
             while time.time() < end:
-                greeter = inst.run("systemctl is-active dot-dm; pgrep -x dot-compositor >/dev/null && echo COMPOSITOR")
+                greeter = inst.run("systemctl is-active orbital-dm; pgrep -x orbital-compositor >/dev/null && echo COMPOSITOR")
                 if "COMPOSITOR" in greeter and "\nactive" in greeter.replace("\r", ""):
                     break
                 time.sleep(5)
@@ -206,14 +206,14 @@ def main():
             failed = inst.run("systemctl --failed --no-legend --plain | grep -v '^$'; echo END")
             names = [l for l in failed.splitlines() if re.match(r"^\S+\.(service|socket|mount|target|timer)", l)]
             check("no failed unit", not names, ", ".join(l.split()[0] for l in names))
-            timing = inst.run("systemd-analyze; systemd-analyze critical-chain dot-dm.service | sed -n '3,9p'; "
+            timing = inst.run("systemd-analyze; systemd-analyze critical-chain orbital-dm.service | sed -n '3,9p'; "
                               "systemctl is-enabled NetworkManager-wait-online.service systemd-time-wait-sync.service", 30)
             print("---- boot time (kernel, initramfs and system up to the login screen):\n" + "\n".join(
                 l for l in timing.splitlines() if l.strip() and "__DONE__" not in l and "systemd-analyze;" not in l))
             facts = inst.run("hostname; id -un; getent passwd tester | cut -d: -f5; findmnt -no FSTYPE,OPTIONS /usr | cut -c1-30; "
                              "ls /usr/lib/modules | head -1; btrfs subvolume list / 2>/dev/null | wc -l")
             print("---- installed system:\n" + "\n".join(l for l in facts.splitlines() if l.strip() and "__DONE__" not in l and "printf" not in l))
-            check("the hostname and the full name are the ones given", "dot-test" in facts and "Test User" in facts)
+            check("the hostname and the full name are the ones given", "orbital-test" in facts and "Test User" in facts)
             colours, top, size = inst.screen()
             check("the screen shows a picture", colours > 200 and top < 0.9, f"{size[0]}x{size[1]}, {colours} colours, commonest {top:.0%}")
         finally:

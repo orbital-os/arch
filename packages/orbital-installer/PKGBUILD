@@ -1,0 +1,29 @@
+# Maintainer: Orbital
+pkgname=orbital-installer
+pkgver=1.0
+pkgrel=1
+pkgdesc='Orbital installer'
+arch=(x86_64 aarch64)
+url='https://github.com/dot-linux/dot-installer'
+license=('BSD-3-Clause')
+depends=('orbital-toolkit' 'orbital-install' 'polkit' 'util-linux')
+makedepends=('cmake' 'pkgconf' 'git' 'ninja')
+options=('!debug')
+source=("orbital-installer::git+https://github.com/dot-linux/dot-installer.git#branch=main")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd orbital-installer
+  printf '1.0.r%s.g%s' "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cmake -S orbital-installer -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr \
+    -DCMAKE_INSTALL_LIBDIR=lib -DCMAKE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=OFF
+  cmake --build build
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install build
+  install -Dm644 orbital-installer/LICENSE -t "$pkgdir/usr/share/licenses/$pkgname/"
+}

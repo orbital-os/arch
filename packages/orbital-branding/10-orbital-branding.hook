@@ -1,0 +1,11 @@
+[Trigger]
+Operation = Install
+Operation = Upgrade
+Type = Package
+Target = filesystem
+Target = orbital-branding
+
+[Action]
+Description = Applying the Orbital branding...
+When = PostTransaction
+Exec = /usr/bin/orbital-branding apply
