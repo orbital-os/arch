@@ -219,7 +219,7 @@ prepare() {{
 
 build() {{''', 1)
     elif kind == 'immutable':
-        names = ['dot-readonly', 'dot-readonly.service', 'dot-snapshot', 'dot-pacman', '00-dot-snapshot.hook', '90-dot-grub.hook', '41_dot_snapshots', 'org.dot.readonly.policy']
+        names = ['dot-readonly', 'dot-readonly.service', 'dot-snapshot', 'dot-pacman', '00-dot-snapshot.hook', '90-dot-grub.hook', '41_dot_snapshots', 'org.orbital.readonly.policy']
         s = HEAD + f"pkgname={name}\npkgver=1.0\npkgrel=1\npkgdesc='{d['desc']}'\narch=(any)\nurl='{ORG}/arch'\nlicense=('{BSD}')\n"
         s += arr('depends', d['depends']) + "options=('!debug')\n"
         s += f"source=({' '.join(names)})\nsha256sums=({' '.join(chr(39) + 'SKIP' + chr(39) for _ in names)})\n"
@@ -233,19 +233,19 @@ package() {
   install -Dm755 dot-pacman "$pkgdir/usr/local/bin/pacman"
   install -Dm644 00-dot-snapshot.hook 90-dot-grub.hook -t "$pkgdir/usr/share/libalpm/hooks"
   install -Dm755 41_dot_snapshots -t "$pkgdir/etc/grub.d"
-  install -Dm644 org.dot.readonly.policy -t "$pkgdir/usr/share/polkit-1/actions"
+  install -Dm644 org.orbital.readonly.policy -t "$pkgdir/usr/share/polkit-1/actions"
 }
 '''
         for n in names: extra_files[n] = open('files/immutable/' + n).read()
     elif kind == 'update':
-        names = ['dot-update', 'org.dot.update.policy', '95-dot-store.hook']
+        names = ['dot-update', 'org.orbital.update.policy', '95-dot-store.hook']
         s = HEAD + f"pkgname={name}\npkgver=1.0\npkgrel=1\npkgdesc='{d['desc']}'\narch=(any)\nurl='{ORG}/arch'\nlicense=('{BSD}')\n"
         s += arr('depends', d['depends']) + "options=('!debug')\n"
         s += f"source=({' '.join(names)})\nsha256sums=({' '.join(chr(39) + 'SKIP' + chr(39) for _ in names)})\n"
         s += '''
 package() {
   install -Dm755 dot-update -t "$pkgdir/usr/bin"
-  install -Dm644 org.dot.update.policy -t "$pkgdir/usr/share/polkit-1/actions"
+  install -Dm644 org.orbital.update.policy -t "$pkgdir/usr/share/polkit-1/actions"
   install -Dm644 95-dot-store.hook -t "$pkgdir/usr/share/libalpm/hooks"
 }
 '''

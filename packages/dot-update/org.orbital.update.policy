@@ -3,14 +3,14 @@
  "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
 <policyconfig>
   <vendor>Orbital</vendor>
-  <action id="org.dot.readonly.change">
-    <description>Open or lock the Orbital system</description>
-    <message>Authentication is required to change whether the system can be modified</message>
+  <action id="org.orbital.update.run">
+    <description>Install updates and software</description>
+    <message>Authentication is required to install updates or software</message>
     <defaults>
       <allow_any>auth_admin</allow_any>
       <allow_inactive>auth_admin</allow_inactive>
       <allow_active>auth_admin_keep</allow_active>
     </defaults>
-    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/dot-readonly</annotate>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/dot-update</annotate>
   </action>
 </policyconfig>

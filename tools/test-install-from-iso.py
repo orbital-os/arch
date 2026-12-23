@@ -9,7 +9,7 @@ the system from the Dot repository and from Arch's mirrors) and about 8 GB in /v
 Run as root (it mounts the new disk to read its kernel).
 
   1. boots the ISO with a blank 20 GB disk (the serial console is on);
-  2. calls `org.dot.Installer.Install` on the system bus, as the installer's window does,
+  2. calls `org.orbital.Installer.Install` on the system bus, as the installer's window does,
      with a polkit rule for the test, and follows the Progress and Finished signals;
   3. boots the installed disk with the kernel read from it and the serial console on, logs
      in as the new user and asks the system (login screen running, no failed unit);
@@ -120,7 +120,7 @@ def main():
             "-append", "archisobasedir=dot archisodevice=/dev/sr0 console=ttyS0,115200 console=tty0"])
         check("the live system boots to a login prompt", live.login("root"))
         # The window's own polkit action needs a local, active session, which a serial login is not.
-        live.run("printf '%s\\n' 'polkit.addRule(function(a, s) { if (a.id == \"org.dot.installer.install\") "
+        live.run("printf '%s\\n' 'polkit.addRule(function(a, s) { if (a.id == \"org.orbital.installer.install\") "
                  "return polkit.Result.YES; });' > /etc/polkit-1/rules.d/00-test.rules")
         online = ""
         for _ in range(30):
@@ -130,14 +130,14 @@ def main():
             time.sleep(5)
         check("the live system is online", "ONLINE" in online)
         live.run("systemctl start dot-installer.service; sleep 2; systemctl is-active dot-installer.service")
-        disks = live.run("busctl --system call org.dot.Installer /org/dot/Installer org.dot.Installer GetDisks")
+        disks = live.run("busctl --system call org.orbital.Installer /org/orbital/Installer org.orbital.Installer GetDisks")
         # The blank disk is the only virtio one; the live medium (sr0) must not be offered.
         target = (re.findall(r'"path" s "(/dev/vd[a-z])"', disks) or [""])[0]
         check("the service lists the virtual disk and not the live medium", bool(target) and "/dev/sr0" not in disks,
               re.sub(r"\s+", " ", disks)[-120:])
-        live.run("(busctl --system monitor org.dot.Installer --json=short > /tmp/signals.json 2>&1 &)")
+        live.run("(busctl --system monitor org.orbital.Installer --json=short > /tmp/signals.json 2>&1 &)")
         time.sleep(2)
-        call = live.run("busctl --system call org.dot.Installer /org/dot/Installer org.dot.Installer Install "
+        call = live.run("busctl --system call org.orbital.Installer /org/orbital/Installer org.orbital.Installer Install "
                         f"'a{{sv}}' 6 disk s {target or '/dev/vda'} fullName s 'Test User' userName s tester "
                         "password s 's3cret' hostName s dot-test timeZone s Asia/Jakarta")
         check("Install is accepted", "__DONE__0" in call, re.sub(r"\s+", " ", call)[-100:])

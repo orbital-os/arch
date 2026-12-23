@@ -57,7 +57,7 @@ with an automatic login (there is no password to unlock it).
 
 `test-install-from-iso.py` (2026-12-02, ISO of 1136 MiB, `dot-installer` r24,
 `dot-install` r35): the live system lists the blank 20 GB virtual disk and not the
-live medium; `org.dot.Installer.Install` is accepted (through a polkit rule for the
+live medium; `org.orbital.Installer.Install` is accepted (through a polkit rule for the
 test, because a serial login is not an active local session); `dot-install` goes
 through every phase and the service logs `Installed.`; 1032 Progress signals and
 Finished reach the bus. The installed disk then boots: with its own kernel and the
