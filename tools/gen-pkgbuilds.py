@@ -43,7 +43,7 @@ pkg('orbital-core', 'orbital-core', 'Orbital core services: appearance, sessions
     ['cmake', 'pkgconf', 'wayland-protocols', 'git'], '-DBUILD_TESTING=OFF',
     opt=['libva-mesa-driver: hardware video decoding'], tmpfiles='orbital-core')
 pkg('orbital-dm', 'orbital-dm', 'Orbital display manager: login screen and session start', BSD,
-    ['orbital-toolkit', 'orbital-compositor', 'pam', 'systemd-libs'], ['cmake', 'pkgconf', 'git'], '-DBUILD_TESTING=OFF',
+    ['orbital-toolkit', 'orbital-compositor', 'pam', 'systemd-libs', 'libdrm'], ['cmake', 'pkgconf', 'git'], '-DBUILD_TESTING=OFF',
     sysusers='orbital-dm', install='dm')
 pkg('lzfse', 'lzfse', 'LZFSE compression library and command line tool (Apple, BSD-3-Clause)', BSD, [], ['cmake', 'ninja'], kind='lzfse')
 pkg('orbital-filemanager', 'filemanager', 'Orbital file manager', BSD,
