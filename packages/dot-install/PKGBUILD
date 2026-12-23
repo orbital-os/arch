@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-install
 pkgver=1.0
 pkgrel=1
-pkgdesc='Installs Dot on a disk or into an image: GPT, btrfs subvolumes of ADR 0002, GRUB for BIOS and UEFI, the Dot desktop'
+pkgdesc='Installs Orbital OS on a disk or into an image: GPT, btrfs subvolumes of ADR 0002, GRUB for BIOS and UEFI, the Orbital OS desktop'
 arch=(any)
 url='https://github.com/dot-linux/arch'
 license=('BSD-3-Clause')

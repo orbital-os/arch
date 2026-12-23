@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-core
 pkgver=1.0
 pkgrel=1
-pkgdesc='Dot core services: appearance, sessions, policies, screen recording'
+pkgdesc='Orbital OS core services: appearance, sessions, policies, screen recording'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/dot-core'
 license=('BSD-3-Clause')

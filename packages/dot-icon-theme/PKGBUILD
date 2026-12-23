@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-icon-theme
 pkgver=1.0
 pkgrel=1
-pkgdesc='The Dot icon theme'
+pkgdesc='The Orbital OS icon theme'
 arch=(any)
 url='https://github.com/dot-linux/icons'
 license=('GPL-3.0-only')

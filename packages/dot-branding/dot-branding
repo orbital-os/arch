@@ -1,5 +1,5 @@
 #!/usr/bin/bash
-# dot-branding apply: make the system call itself Dot.
+# dot-branding apply: make the system call itself Orbital OS.
 #
 # /usr/lib/os-release belongs to the `filesystem` package, so this package cannot own it. A pacman hook
 # runs this after filesystem or dot-branding changes and puts ours in place; /etc/issue gets the same name.
@@ -8,5 +8,5 @@ set -Eeuo pipefail
 [[ $EUID == 0 ]] || { echo "dot-branding: run it as root" >&2; exit 1; }
 install -Dm644 /usr/share/dot/os-release /usr/lib/os-release
 ln -sf ../usr/lib/os-release /etc/os-release
-[[ -f /etc/issue ]] && sed -i 's/^Arch Linux /Dot /' /etc/issue
+[[ -f /etc/issue ]] && sed -i 's/^\(Arch Linux\|Dot\) /Orbital OS /' /etc/issue
 exit 0

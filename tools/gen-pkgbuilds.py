@@ -19,90 +19,90 @@ def pkg(name, repo, desc, lic, depends, make=(), flags='', kind='cmake', **kw):
 BSD = 'BSD-3-Clause'
 GL = ['libglvnd', 'wayland', 'libxkbcommon', 'systemd-libs', 'fontconfig', 'freetype2', 'harfbuzz', 'icu']
 
-pkg('dot-toolkit', 'dot-toolkit', 'Dot UI toolkit: a Wayland client toolkit drawing with Skia on GLES', BSD,
+pkg('dot-toolkit', 'dot-toolkit', 'Orbital OS UI toolkit: a Wayland client toolkit drawing with Skia on GLES', BSD,
     GL + ['libpng', 'libjpeg-turbo', 'zlib', 'expat', 'libwebp', 'libtiff', 'libheif', 'libjxl'],
     ['cmake', 'clang', 'gn', 'ninja', 'python', 'pkgconf', 'wayland-protocols', 'git'],
     kind='toolkit')
-pkg('dot-framework', 'dot-framework', 'Dot system clients and services libraries (audio, network, Bluetooth, power, PDF)', BSD,
+pkg('dot-framework', 'dot-framework', 'Orbital OS system clients and services libraries (audio, network, Bluetooth, power, PDF)', BSD,
     ['dot-toolkit', 'abseil-cpp', 'fontconfig', 'freetype2', 'harfbuzz', 'highway', 'icu', 'libjpeg-turbo', 'lcms2',
      'openjpeg2', 'libpng', 'systemd-libs', 'pipewire', 'zlib', 'bluez', 'gnome-keyring', 'networkmanager',
      'pipewire-pulse', 'upower', 'wireplumber'],
     ['cmake', 'pkgconf', 'git', 'python', 'clang', 'ninja'], kind='framework')
-pkg('dot-qt-plugins', 'qt-plugins', 'Qt 6 platform plugins that make Qt applications look right on Dot', BSD,
+pkg('dot-qt-plugins', 'qt-plugins', 'Qt 6 platform plugins that make Qt applications look right on Orbital OS', BSD,
     ['qt6-base', 'qt6-declarative', 'libheif', 'libjxl', 'librsvg', 'wayland'],
     ['cmake', 'pkgconf', 'wayland-protocols', 'git', 'vulkan-headers'],
     '-DBUILD_TESTING=OFF -DQT_PATHS_EXECUTABLE=/usr/lib/qt6/bin/qtpaths6')
-pkg('dot-icon-theme', 'icons', 'The Dot icon theme', 'GPL-3.0-only', [], ['cmake', 'gtk-update-icon-cache', 'git'], kind='any',
+pkg('dot-icon-theme', 'icons', 'The Orbital OS icon theme', 'GPL-3.0-only', [], ['cmake', 'gtk-update-icon-cache', 'git'], kind='any',
     install='icon-theme')
-pkg('dot-wallpapers', 'wallpapers', 'Dot wallpapers and account pictures', 'LicenseRef-Unsplash', [], ['cmake', 'git'], kind='any')
-pkg('dot-plymouth-theme', 'plymouth-theme', 'Dot boot splash (Plymouth) and boot menu (GRUB) themes', ['GPL-3.0-only', 'GPL-2.0-or-later'],
+pkg('dot-wallpapers', 'wallpapers', 'Orbital OS wallpapers and account pictures', 'LicenseRef-Unsplash', [], ['cmake', 'git'], kind='any')
+pkg('dot-plymouth-theme', 'plymouth-theme', 'Orbital OS boot splash (Plymouth) and boot menu (GRUB) themes', ['GPL-3.0-only', 'GPL-2.0-or-later'],
     ['plymouth'], ['git'], kind='plymouth')
-pkg('dot-core', 'dot-core', 'Dot core services: appearance, sessions, policies, screen recording', BSD,
+pkg('dot-core', 'dot-core', 'Orbital OS core services: appearance, sessions, policies, screen recording', BSD,
     ['dot-toolkit', 'dot-framework', 'accountsservice', 'acl', 'dot-update', 'polkit', 'gsettings-desktop-schemas', 'wayland',
      'ffmpeg', 'libva', 'libdrm', 'mesa', 'systemd-libs', 'fontconfig', 'icu', 'pipewire'],
     ['cmake', 'pkgconf', 'wayland-protocols', 'git'], '-DBUILD_TESTING=OFF',
     opt=['libva-mesa-driver: hardware video decoding'], tmpfiles='dot-core')
-pkg('dot-dm', 'dot-dm', 'Dot display manager: login screen and session start', BSD,
+pkg('dot-dm', 'dot-dm', 'Orbital OS display manager: login screen and session start', BSD,
     ['dot-toolkit', 'dot-compositor', 'pam', 'systemd-libs'], ['cmake', 'pkgconf', 'git'], '-DBUILD_TESTING=OFF',
     sysusers='dot-dm', install='dm')
 pkg('lzfse', 'lzfse', 'LZFSE compression library and command line tool (Apple, BSD-3-Clause)', BSD, [], ['cmake', 'ninja'], kind='lzfse')
-pkg('dot-filemanager', 'filemanager', 'Dot file manager', BSD,
+pkg('dot-filemanager', 'filemanager', 'Orbital OS file manager', BSD,
     ['dot-toolkit', 'dot-framework', 'udisks2', 'util-linux', 'fuse3', 'libarchive', 'bzip2', 'icu', 'lzfse', 'xz', 'libmtp',
      'smbclient', 'libssh', 'systemd-libs', 'libzip', 'zlib'],
     ['cmake', 'pkgconf', 'git'], '-DBUILD_TESTING=OFF')
 pkg('dot-ghostty-vt', 'dot-ghostty-vt', 'libghostty-vt as a static library for building dot-terminal', 'MIT', [], ['curl'],
     kind='ghostty')
-pkg('dot-terminal', 'terminal', 'Dot terminal emulator', 'MIT', ['dot-toolkit', 'pcre2', 'libxkbcommon'],
+pkg('dot-terminal', 'terminal', 'Orbital OS terminal emulator', 'MIT', ['dot-toolkit', 'pcre2', 'libxkbcommon'],
     ['cmake', 'pkgconf', 'dot-ghostty-vt', 'git'], '-DBUILD_TESTING=OFF')
-pkg('xdg-desktop-portal-dot', 'xdg-desktop-portal-dot', 'xdg-desktop-portal backend for Dot', BSD,
+pkg('xdg-desktop-portal-dot', 'xdg-desktop-portal-dot', 'xdg-desktop-portal backend for Orbital OS', BSD,
     ['xdg-desktop-portal', 'dot-toolkit', 'wayland', 'libdrm', 'mesa', 'pipewire', 'systemd-libs'],
     ['cmake', 'pkgconf', 'wayland-protocols', 'git'], '-DBUILD_TESTING=OFF', opt=['dot-compositor: the screen to share'])
-pkg('dot-settings', 'settings', 'Dot settings', BSD,
+pkg('dot-settings', 'settings', 'Orbital OS settings', BSD,
     ['dot-toolkit', 'dot-framework', 'dot-wallpapers', 'power-profiles-daemon', 'icu', 'libxcrypt', 'expat', 'fontconfig',
      'pipewire', 'systemd-libs', 'libxcursor', 'libxkbcommon'],
     ['cmake', 'pkgconf', 'git'], '-DBUILD_TESTING=OFF')
-pkg('dot-system-monitor', 'system-monitor', 'Dot system monitor', BSD, ['dot-toolkit', 'icu'], ['cmake', 'pkgconf', 'git'],
+pkg('dot-system-monitor', 'system-monitor', 'Orbital OS system monitor', BSD, ['dot-toolkit', 'icu'], ['cmake', 'pkgconf', 'git'],
     '-DBUILD_TESTING=OFF')
-pkg('dot-disk-utility', 'disk-utility', 'Dot disk utility', BSD,
+pkg('dot-disk-utility', 'disk-utility', 'Orbital OS disk utility', BSD,
     ['dot-toolkit', 'btrfs-progs', 'dosfstools', 'e2fsprogs', 'exfatprogs', 'ntfs-3g', 'polkit', 'udisks2', 'xfsprogs'],
     ['cmake', 'git'], '-DBUILD_TESTING=OFF')
-pkg('dot-clock', 'clock', 'Dot clock: world clocks, alarms, timer, stopwatch', BSD, ['dot-toolkit', 'tzdata', 'icu', 'pipewire'],
+pkg('dot-clock', 'clock', 'Orbital OS clock: world clocks, alarms, timer, stopwatch', BSD, ['dot-toolkit', 'tzdata', 'icu', 'pipewire'],
     ['cmake', 'pkgconf', 'git'], '-DBUILD_TESTING=OFF')
-pkg('dot-text-editor', 'text-editor', 'Dot text editor', BSD, ['dot-toolkit', 'icu', 'pcre2'], ['cmake', 'pkgconf', 'git'],
+pkg('dot-text-editor', 'text-editor', 'Orbital OS text editor', BSD, ['dot-toolkit', 'icu', 'pcre2'], ['cmake', 'pkgconf', 'git'],
     '-DBUILD_TESTING=OFF')
-pkg('dot-video-player', 'video-player', 'Dot video player', BSD, ['dot-toolkit', 'icu', 'mpv'], ['cmake', 'pkgconf', 'git'],
+pkg('dot-video-player', 'video-player', 'Orbital OS video player', BSD, ['dot-toolkit', 'icu', 'mpv'], ['cmake', 'pkgconf', 'git'],
     '-DBUILD_TESTING=OFF')
-pkg('dot-calendar', 'calendar', 'Dot calendar', BSD, ['dot-toolkit', 'curl', 'libical', 'icu'], ['cmake', 'pkgconf', 'git'],
+pkg('dot-calendar', 'calendar', 'Orbital OS calendar', BSD, ['dot-toolkit', 'curl', 'libical', 'icu'], ['cmake', 'pkgconf', 'git'],
     '-DBUILD_TESTING=OFF')
-pkg('dot-calculator', 'calculator', 'Dot calculator', BSD, ['dot-toolkit'], ['cmake', 'git'], '-DBUILD_TESTING=OFF')
-pkg('dot-preview', 'preview', 'Dot image and PDF viewer', BSD, ['dot-toolkit', 'dot-framework', 'libpng'],
+pkg('dot-calculator', 'calculator', 'Orbital OS calculator', BSD, ['dot-toolkit'], ['cmake', 'git'], '-DBUILD_TESTING=OFF')
+pkg('dot-preview', 'preview', 'Orbital OS image and PDF viewer', BSD, ['dot-toolkit', 'dot-framework', 'libpng'],
     ['cmake', 'gettext', 'pkgconf', 'git'], '-DBUILD_TESTING=OFF')
-pkg('dot-compositor', 'dot-compositor', 'Dot Wayland compositor and desktop shell', ['BSD-3-Clause', 'APSL-2.0'],
+pkg('dot-compositor', 'dot-compositor', 'Orbital OS Wayland compositor and desktop shell', ['BSD-3-Clause', 'APSL-2.0'],
     ['dot-toolkit', 'dot-framework', 'wayland', 'seatd', 'libdrm', 'mesa', 'libglvnd', 'libxkbcommon', 'libinput',
      'systemd-libs', 'pam', 'pipewire', 'harfbuzz', 'freetype2', 'fontconfig', 'icu', 'libxcb', 'xcb-util', 'xcb-util-wm',
      'xorg-xwayland', 'pipewire'],
     ['cmake', 'pkgconf', 'wayland-protocols', 'git'], '-DBUILD_TESTING=OFF -DDOT_ENABLE_XWAYLAND=ON',
     opt=['appmenu-gtk-module: menus of GTK applications in the menu bar'])
-pkg('dot-computer-use', 'dot-computer-use', 'Lets MCP agents see and drive the Dot desktop through the compositor', BSD,
+pkg('dot-computer-use', 'dot-computer-use', 'Lets MCP agents see and drive the Orbital OS desktop through the compositor', BSD,
     ['dot-compositor'], ['cargo', 'git'], kind='cargo')
-pkg('dot-installer', 'dot-installer', 'Dot installer', BSD,
+pkg('dot-installer', 'dot-installer', 'Orbital OS installer', BSD,
     ['dot-toolkit', 'dot-install', 'polkit', 'util-linux'], ['cmake', 'pkgconf', 'git'], '-DBUILD_TESTING=OFF')
 
-pkg('dot-immutable', None, 'Read-only system for Dot: dot-lock, dot-unlock, snapshots and a pacman wrapper that opens and closes it', BSD,
+pkg('dot-immutable', None, 'Read-only system for Orbital OS: dot-lock, dot-unlock, snapshots and a pacman wrapper that opens and closes it', BSD,
     ['btrfs-progs', 'util-linux', 'pacman', 'polkit'], [], kind='immutable')
 
-pkg('dot-update', None, 'Update tool of Dot: lists and installs updates and software for the desktop (replaces PackageKit)', BSD,
+pkg('dot-update', None, 'Update tool of Orbital OS: lists and installs updates and software for the desktop (replaces PackageKit)', BSD,
     ['pacman', 'pacman-contrib', 'polkit'], [], kind='update')
 
-pkg('dot-install', None, 'Installs Dot on a disk or into an image: GPT, btrfs subvolumes of ADR 0002, GRUB for BIOS and UEFI, the Dot desktop', BSD,
+pkg('dot-install', None, 'Installs Orbital OS on a disk or into an image: GPT, btrfs subvolumes of ADR 0002, GRUB for BIOS and UEFI, the Orbital OS desktop', BSD,
     ['arch-install-scripts', 'btrfs-progs', 'dosfstools', 'gptfdisk', 'util-linux', 'grub', 'pacman', 'coreutils'], [], kind='install')
 
-pkg('dot-branding', None, 'Makes the system call itself Dot: os-release and /etc/issue', BSD, ['filesystem'], [], kind='branding')
-pkg('dot-fastfetch', None, 'fastfetch with the Dot logo and a Dot configuration', BSD, ['fastfetch'], [], kind='fastfetch')
+pkg('dot-branding', None, 'Makes the system call itself Orbital OS: os-release and /etc/issue', BSD, ['filesystem'], [], kind='branding')
+pkg('dot-fastfetch', None, 'fastfetch with the Orbital OS logo and an Orbital OS configuration', BSD, ['fastfetch'], [], kind='fastfetch')
 
-# The Dot Store (ADR 0010): a system application, updated in Settings like the rest; its
+# The Orbital OS Store (ADR 0010): a system application, updated in Settings like the rest; its
 # code lives with the store in the dot-linux-apps organization.
-pkg('dot-store', 'store-app', 'Dot Store: applications chosen by Dot, installed and updated one at a time', BSD,
+pkg('dot-store', 'store-app', 'Orbital OS Store: applications chosen by Orbital OS, installed and updated one at a time', BSD,
     ['dot-toolkit', 'dot-framework', 'dot-update', 'curl'], ['cmake', 'git'], '-DBUILD_TESTING=OFF',
     org='https://github.com/dot-linux-apps')
 
@@ -112,14 +112,14 @@ DESKTOP = ['dot-calculator', 'dot-calendar', 'dot-clock', 'dot-compositor', 'dot
            'dot-wallpapers', 'dot-update', 'dot-store', 'xdg-desktop-portal-dot', 'sound-theme-freedesktop',
            # Debian recommends these; the design font is Inter (56-dot-sans.conf), with Noto for the rest.
            'inter-font', 'noto-fonts', 'noto-fonts-cjk', 'noto-fonts-emoji', 'dot-branding', 'dot-fastfetch']
-pkg('dot-desktop', None, 'The Dot desktop: installs every Dot component', BSD, DESKTOP, [], kind='meta',
+pkg('dot-desktop', None, 'The Orbital OS desktop: installs every Orbital OS component', BSD, DESKTOP, [], kind='meta',
     opt=['dot-computer-use: agent control of the desktop', 'firefox: web browser',
          'dot-immutable: read-only system with dot-lock and dot-unlock (needs the btrfs layout of ADR 0002)'])
 
 def ver(repo):
     return {'dot-toolkit':'1.0','dot-framework':'1.0','dot-ghostty-vt':'1.0.1'}.get(repo, '1.0')
 
-HEAD = '# Maintainer: Dot\n'
+HEAD = '# Maintainer: Orbital OS\n'
 
 def arr(name, items):
     items = list(dict.fromkeys(items))
@@ -188,7 +188,7 @@ package() {{
 }}
 '''
         extra_files[f'{name}.install'] = '''post_install() {
-  # Make the Dot splash the default unless the administrator chose another.
+  # Make the Orbital OS splash the default unless the administrator chose another.
   if ! grep -q '^Theme=' /etc/plymouth/plymouthd.conf 2>/dev/null; then
     plymouth-set-default-theme dot-logo 2>/dev/null || true
   fi
@@ -381,7 +381,7 @@ package() {{
         s = common(name, d) + VCS_SRC(repo, d.get('org', ORG)) + PKGVER(repo, '1.0') + cmake_build(repo, d['flags'])
     # install scripts, sysusers, tmpfiles
     if d.get('sysusers'):
-        extra_files[f'{name}.sysusers'] = 'u dot-greeter - "Dot login screen" /var/lib/dot-greeter\n'
+        extra_files[f'{name}.sysusers'] = 'u dot-greeter - "Orbital OS login screen" /var/lib/dot-greeter\n'
         s = s.replace("source=(", f"source=({name}.sysusers {name}.tmpfiles ", 1).replace("sha256sums=('SKIP')", "sha256sums=('SKIP' 'SKIP' 'SKIP')", 1)
         extra_files[f'{name}.tmpfiles'] = 'd /var/lib/dot-dm 0755 root root -\n'
         s = s.replace('package() {', f'package() {{\n  install -Dm644 "$srcdir/{name}.sysusers" "$pkgdir/usr/lib/sysusers.d/{name}.conf"\n  install -Dm644 "$srcdir/{name}.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/{name}.conf"', 1)
@@ -416,7 +416,7 @@ pkgver() {
 
 for n, d in P.items(): gen(n, d)
 
-# build order: depth first over depends and makedepends that are Dot packages
+# build order: depth first over depends and makedepends that are Orbital OS packages
 order = []
 def visit(n, seen=()):
     if n in order or n not in P: return

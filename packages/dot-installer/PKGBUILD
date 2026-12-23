@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-installer
 pkgver=1.0
 pkgrel=1
-pkgdesc='Dot installer'
+pkgdesc='Orbital OS installer'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/dot-installer'
 license=('BSD-3-Clause')

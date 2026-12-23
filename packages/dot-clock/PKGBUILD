@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-clock
 pkgver=1.0
 pkgrel=1
-pkgdesc='Dot clock: world clocks, alarms, timer, stopwatch'
+pkgdesc='Orbital OS clock: world clocks, alarms, timer, stopwatch'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/clock'
 license=('BSD-3-Clause')

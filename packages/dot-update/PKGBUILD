@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-update
 pkgver=1.0
 pkgrel=1
-pkgdesc='Update tool of Dot: lists and installs updates and software for the desktop (replaces PackageKit)'
+pkgdesc='Update tool of Orbital OS: lists and installs updates and software for the desktop (replaces PackageKit)'
 arch=(any)
 url='https://github.com/dot-linux/arch'
 license=('BSD-3-Clause')

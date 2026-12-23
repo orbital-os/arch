@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-settings
 pkgver=1.0
 pkgrel=1
-pkgdesc='Dot settings'
+pkgdesc='Orbital OS settings'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/settings'
 license=('BSD-3-Clause')

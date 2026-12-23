@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-toolkit
 pkgver=1.0
 pkgrel=1
-pkgdesc='Dot UI toolkit: a Wayland client toolkit drawing with Skia on GLES'
+pkgdesc='Orbital OS UI toolkit: a Wayland client toolkit drawing with Skia on GLES'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/dot-toolkit'
 license=('BSD-3-Clause')

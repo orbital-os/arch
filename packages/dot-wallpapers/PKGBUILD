@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-wallpapers
 pkgver=1.0
 pkgrel=1
-pkgdesc='Dot wallpapers and account pictures'
+pkgdesc='Orbital OS wallpapers and account pictures'
 arch=(any)
 url='https://github.com/dot-linux/wallpapers'
 license=('LicenseRef-Unsplash')

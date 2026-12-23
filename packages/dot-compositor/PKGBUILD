@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-compositor
 pkgver=1.0
 pkgrel=1
-pkgdesc='Dot Wayland compositor and desktop shell'
+pkgdesc='Orbital OS Wayland compositor and desktop shell'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/dot-compositor'
 license=('BSD-3-Clause' 'APSL-2.0')

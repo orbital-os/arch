@@ -1,4 +1,4 @@
-# Dot live ISO (archiso profile)
+# Orbital OS live ISO (archiso profile)
 
 The profile of the live ISO, built with `mkarchiso` (package `archiso`):
 
@@ -25,7 +25,7 @@ the network (no sshd). It is a live system: everything is gone at the next resta
 The accounts are made at boot by `systemd-sysusers` (`airootfs/etc/sysusers.d/`).
 
 The installer: `dot-installer` opens at the start of the live session ("Install
-Dot" in the launcher brings it back); its service `dot-installer-service` runs
+Orbital OS" in the launcher brings it back); its service `dot-installer-service` runs
 `dot-install` as root and passes its progress to the window. It erases the whole
 disk; choosing partitions is hidden until `dot-install` can do it. The keyring that
 pacman checks Arch's packages with is made at boot (`pacman-init.service`).
@@ -49,7 +49,7 @@ Run on a machine with QEMU and KVM. Results on the test VM (2026-12-02, ISO of
 | uefi | the screen has a picture (1280x800, 10660 colours) |
 
 "A picture" means many colours, not a black or single-colour screen. **Nobody has
-looked at the screen yet**, so that it shows the Dot desktop (and not an error
+looked at the screen yet**, so that it shows the Orbital OS desktop (and not an error
 page) is an inference from the kernel mode, which asked the system. BIOS and UEFI
 do not have a serial console in the test, so the session in them is not asked.
 One warning is logged: `gkr-pam: couldn't unlock the login keyring`, expected
@@ -79,7 +79,7 @@ reads is left out:
 | What | How | Effect |
 |---|---|---|
 | `usr/share/doc`, `man`, `info`, `gtk-doc` | `NoExtract` in `pacman.conf` | man pages are not on the live system (`--help` is) |
-| `usr/share/locale` | `NoExtract`, except `en*`, `id*` and every `dot-*.mo` | Dot keeps all of its own translations; other packages only English and Indonesian |
+| `usr/share/locale` | `NoExtract`, except `en*`, `id*` and every `dot-*.mo` | Orbital OS keeps all of its own translations; other packages only English and Indonesian |
 | fonts | `NoExtract` of the CJK Serif, the four lightest CJK Sans weights (Black, DemiLight, Light, Thin) and the 102 historical or rare Noto script families | 178 MiB smaller image; Latin, every living script, the Mono, Math and Symbols fonts and the emoji stay |
 | initramfs | one image, `zstd -19`, the hooks `base udev modconf archiso block filesystems` | no fallback copy |
 | root image | EROFS, LZMA level 109, 128 KiB clusters (`-zlzma,109 -C 131072`) | 125 MiB smaller than the same image with default clusters (see the measurements) |

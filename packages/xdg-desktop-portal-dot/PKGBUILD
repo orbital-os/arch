@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=xdg-desktop-portal-dot
 pkgver=1.0
 pkgrel=1
-pkgdesc='xdg-desktop-portal backend for Dot'
+pkgdesc='xdg-desktop-portal backend for Orbital OS'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/xdg-desktop-portal-dot'
 license=('BSD-3-Clause')

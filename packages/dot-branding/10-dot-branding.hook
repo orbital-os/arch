@@ -6,6 +6,6 @@ Target = filesystem
 Target = dot-branding
 
 [Action]
-Description = Applying the Dot branding...
+Description = Applying the Orbital OS branding...
 When = PostTransaction
 Exec = /usr/bin/dot-branding apply

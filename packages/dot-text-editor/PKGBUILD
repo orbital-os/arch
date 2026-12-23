@@ -1,8 +1,8 @@
-# Maintainer: Dot
+# Maintainer: Orbital OS
 pkgname=dot-text-editor
 pkgver=1.0
 pkgrel=1
-pkgdesc='Dot text editor'
+pkgdesc='Orbital OS text editor'
 arch=(x86_64 aarch64)
 url='https://github.com/dot-linux/text-editor'
 license=('BSD-3-Clause')
