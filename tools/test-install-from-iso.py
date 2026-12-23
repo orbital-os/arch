@@ -217,7 +217,14 @@ def main():
                              "ls /usr/lib/modules | head -1; btrfs subvolume list / 2>/dev/null | wc -l")
             print("---- installed system:\n" + "\n".join(l for l in facts.splitlines() if l.strip() and "__DONE__" not in l and "printf" not in l))
             check("the hostname and the full name are the ones given", "orbital-test" in facts and "Test User" in facts)
-            colours, top, size = inst.screen()
+            # The greeter draws its first frame some seconds after the compositor starts
+            # (in software, in a virtual machine): wait for it, up to a minute.
+            end = time.time() + 60
+            while True:
+                colours, top, size = inst.screen()
+                if (colours > 200 and top < 0.9) or time.time() > end:
+                    break
+                time.sleep(2)
             check("the screen shows a picture", colours > 200 and top < 0.9, f"{size[0]}x{size[1]}, {colours} colours, commonest {top:.0%}")
         finally:
             inst.stop()
@@ -233,9 +240,10 @@ def main():
             boot = Machine(tmp, mode, extra, serial=False)
             try:
                 # With the menu hidden the splash comes a few seconds after power on and stays
-                # for one or two: look for it every second, from 2 s to 12 s.
+                # for one or two: look for it every second, from 4 s to 12 s (before that, the
+                # firmware's own logo would pass for it).
                 start, splash = time.time(), (0, 1.0, (0, 0))
-                for at in range(2, 13):
+                for at in range(4, 13):
                     time.sleep(max(0, start + at - time.time()))
                     colours, top, size = boot.screen()
                     if top >= 0.85 and colours >= 12:
