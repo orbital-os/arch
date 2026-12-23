@@ -197,7 +197,7 @@ def main():
             greeter = ""
             end = time.time() + args.wait
             while time.time() < end:
-                greeter = inst.run("systemctl is-active orbital-dm; pgrep -x orbital-compositor >/dev/null && echo COMPOSITOR")
+                greeter = inst.run("systemctl is-active orbital-dm; pidof -q orbital-compositor >/dev/null && echo COMPOSITOR")
                 if "COMPOSITOR" in greeter and "\nactive" in greeter.replace("\r", ""):
                     break
                 time.sleep(5)

@@ -149,7 +149,7 @@ def main():
             session = ""
             end = time.time() + args.wait
             while time.time() < end:
-                session = run("loginctl list-sessions --no-legend; pgrep -x orbital-compositor >/dev/null && echo COMPOSITOR")
+                session = run("loginctl list-sessions --no-legend; pidof -q orbital-compositor >/dev/null && echo COMPOSITOR")
                 if "orbital" in session and "COMPOSITOR" in session:
                     break
                 time.sleep(5)
