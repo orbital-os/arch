@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Installs Dot from the live ISO onto a virtual disk, through the installer service,
+"""Installs Orbital from the live ISO onto a virtual disk, through the installer service,
 then boots what was installed.
 
     sudo tools/test-install-from-iso.py ISO [--keep-disk FILE]
 
 Needs QEMU with KVM, `bsdtar`, OVMF (edk2-ovmf), the network (the installer fetches
-the system from the Dot repository and from Arch's mirrors) and about 8 GB in /var/tmp.
+the system from the Orbital repository and from Arch's mirrors) and about 8 GB in /var/tmp.
 Run as root (it mounts the new disk to read its kernel).
 
   1. boots the ISO with a blank 20 GB disk (the serial console is on);
@@ -108,15 +108,15 @@ def main():
     tmp = tempfile.mkdtemp(prefix="orbital-install-test.", dir="/var/tmp")
     disk = f"{tmp}/disk.img"
     subprocess.run(["truncate", "-s", "20G", disk], check=True)
-    subprocess.run(["bsdtar", "-xf", args.iso, "-C", tmp, "dot/boot/x86_64/vmlinuz-linux",
-                    "dot/boot/x86_64/initramfs-linux.img"], check=True)
+    subprocess.run(["bsdtar", "-xf", args.iso, "-C", tmp, "orbital/boot/x86_64/vmlinuz-linux",
+                    "orbital/boot/x86_64/initramfs-linux.img"], check=True)
     live = None
     try:
         # 1 and 2: the live system installs onto the disk
         live = Machine(tmp, "live", [
             "-drive", f"file={args.iso},media=cdrom,readonly=on",
             "-drive", f"file={disk},if=virtio,format=raw",
-            "-kernel", f"{tmp}/dot/boot/x86_64/vmlinuz-linux", "-initrd", f"{tmp}/dot/boot/x86_64/initramfs-linux.img",
+            "-kernel", f"{tmp}/orbital/boot/x86_64/vmlinuz-linux", "-initrd", f"{tmp}/orbital/boot/x86_64/initramfs-linux.img",
             "-append", "archisobasedir=orbital archisodevice=/dev/sr0 console=ttyS0,115200 console=tty0"])
         check("the live system boots to a login prompt", live.login("root"))
         # The window's own polkit action needs a local, active session, which a serial login is not.

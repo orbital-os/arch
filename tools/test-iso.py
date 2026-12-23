@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boots the Dot live ISO with QEMU and checks that the graphical session starts.
+"""Boots the Orbital live ISO with QEMU and checks that the graphical session starts.
 
     tools/test-iso.py ISO [--mode kernel|bios|uefi] [--wait SECONDS]
 
@@ -105,10 +105,10 @@ def main():
     # serial port nobody reads (syslinux, GRUB) waits there and never boots.
     qemu += ["-serial", f"unix:{ser},server,nowait"] if args.mode == "kernel" else ["-serial", "null"]
     if args.mode == "kernel":
-        subprocess.run(["bsdtar", "-xf", args.iso, "-C", tmp, "dot/boot/x86_64/vmlinuz-linux",
-                        "dot/boot/x86_64/initramfs-linux.img"], check=True)
-        qemu += ["-kernel", f"{tmp}/dot/boot/x86_64/vmlinuz-linux",
-                 "-initrd", f"{tmp}/dot/boot/x86_64/initramfs-linux.img",
+        subprocess.run(["bsdtar", "-xf", args.iso, "-C", tmp, "orbital/boot/x86_64/vmlinuz-linux",
+                        "orbital/boot/x86_64/initramfs-linux.img"], check=True)
+        qemu += ["-kernel", f"{tmp}/orbital/boot/x86_64/vmlinuz-linux",
+                 "-initrd", f"{tmp}/orbital/boot/x86_64/initramfs-linux.img",
                  "-append", "archisobasedir=orbital archisodevice=/dev/sr0 console=ttyS0,115200 console=tty0"]
     elif args.mode == "uefi":
         code = next((p for p in ("/usr/share/edk2/x64/OVMF_CODE.4m.fd", "/usr/share/edk2/x64/OVMF_CODE.fd",
@@ -145,20 +145,20 @@ def main():
                 text = read_until(s, r"__DONE__\d+", timeout)
                 return text
 
-            # Wait for the graphical session: a wayland session of the user dot.
+            # Wait for the graphical session: a wayland session of the user orbital.
             session = ""
             end = time.time() + args.wait
             while time.time() < end:
                 session = run("loginctl list-sessions --no-legend; pgrep -x orbital-compositor >/dev/null && echo COMPOSITOR")
-                if "dot" in session and "COMPOSITOR" in session:
+                if "orbital" in session and "COMPOSITOR" in session:
                     break
                 time.sleep(5)
-            check("the live user is logged in and the compositor runs", "COMPOSITOR" in session and " dot " in session,
+            check("the live user is logged in and the compositor runs", "COMPOSITOR" in session and " orbital " in session,
                   session.strip().replace("\n", " | ")[-120:])
             failed = run("systemctl --failed --no-legend --plain | grep -v '^$'; echo END")
             names = [l for l in failed.splitlines() if re.match(r"^\S+\.(service|socket|mount|target|timer)", l)]
             check("no failed unit", not names, ", ".join(l.split()[0] for l in names))
-            kind = run("loginctl show-session $(loginctl list-sessions --no-legend | awk '$3==\"dot\"{print $1; exit}') -p Type -p State -p Active")
+            kind = run("loginctl show-session $(loginctl list-sessions --no-legend | awk '$3==\"orbital\"{print $1; exit}') -p Type -p State -p Active")
             check("the session is a wayland one", "Type=wayland" in kind, kind.strip().replace("\n", " ")[-100:])
             time.sleep(10)
             log = run("journalctl -u orbital-dm -b --no-pager -p warning | tail -8; echo END")
