@@ -73,6 +73,13 @@ done
 [[ $user =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "--user needs a valid account name"
 [[ -z $picture || $picture =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || die "invalid --picture"
 [[ $hostname =~ ^[A-Za-z0-9][A-Za-z0-9.-]{0,62}$ ]] || die "invalid hostname"
+case $(uname -m) in
+  x86_64) kernel=linux; efi_target=x86_64-efi; bios=1; keyring=archlinux ;;
+  aarch64)
+    [[ -d /sys/firmware/efi ]] || die "AArch64 installation requires UEFI"
+    kernel=linux-aarch64; efi_target=arm64-efi; bios=0; keyring=archlinuxarm ;;
+  *) die "unsupported installation architecture" ;;
+esac
 for tool in sgdisk mkfs.btrfs mkfs.vfat pacstrap arch-chroot losetup btrfs blkid udevadm; do
   command -v "$tool" >/dev/null || die "$tool is missing (packages: gptfdisk, btrfs-progs, dosfstools, arch-install-scripts, util-linux)"
 done
@@ -125,7 +132,11 @@ part() { if [[ $dev =~ [0-9]$ ]]; then echo "${dev}p$1"; else echo "${dev}$1"; f
 
 step "partitioning" 3
 sgdisk --zap-all "$dev" >/dev/null 2>&1 || true
-sgdisk -n1:0:+1M -t1:ef02 -c1:biosboot -n2:0:+300M -t2:ef00 -c2:ESP -n3:0:0 -t3:8300 -c3:orbital "$dev" >/dev/null
+partition_args=(-n2:0:+300M -t2:ef00 -c2:ESP -n3:0:0 -t3:8300 -c3:orbital)
+if ((bios)); then
+  partition_args=(-n1:0:+1M -t1:ef02 -c1:biosboot "${partition_args[@]}")
+fi
+sgdisk "${partition_args[@]}" "$dev" >/dev/null
 udevadm settle
 for _ in {1..20}; do [[ -b $(part 3) ]] && break; sleep 0.5; done
 [[ -b $(part 3) ]] || die "the new partitions did not appear"
@@ -173,9 +184,9 @@ grep -qw landlock /sys/kernel/security/lsm 2>/dev/null || sed -i '/^\[options\]/
 # live system or container may not have one yet.
 if [[ ! -s /etc/pacman.d/gnupg/pubring.gpg ]]; then
   log "initialising the pacman keyring of this system"
-  { pacman-key --init && pacman-key --populate; } >&2 || die "the pacman keyring cannot be set up"
+  { pacman-key --init && pacman-key --populate "$keyring"; } >&2 || die "the pacman keyring cannot be set up"
 fi
-packages=(base linux btrfs-progs grub efibootmgr networkmanager sudo orbital-desktop orbital-immutable orbital-update)
+packages=(base "$kernel" btrfs-progs grub efibootmgr networkmanager sudo orbital-desktop orbital-immutable orbital-update)
 ((firmware)) && packages+=(linux-firmware)
 packages+=("${extra[@]}")
 # pacman's own output is the only measure of the long step. Without a terminal it
@@ -286,8 +297,10 @@ sed -i "s/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT=\"$cmdline\"
 # shows it, with the snapshots of orbital-immutable to roll back to.
 sed -i -E 's/^#?GRUB_TIMEOUT=.*/GRUB_TIMEOUT=1/; s/^#?GRUB_TIMEOUT_STYLE=.*/GRUB_TIMEOUT_STYLE=hidden/' "$grub_default"
 grep -q '^GRUB_TIMEOUT_STYLE=' "$grub_default" || echo 'GRUB_TIMEOUT_STYLE=hidden' >> "$grub_default"
-arch-chroot "$root" grub-install --target=i386-pc "$dev" >&2 || die "installing GRUB for BIOS failed"
-arch-chroot "$root" grub-install --target=x86_64-efi --efi-directory=/efi --removable --no-nvram >&2 \
+if ((bios)); then
+  arch-chroot "$root" grub-install --target=i386-pc "$dev" >&2 || die "installing GRUB for BIOS failed"
+fi
+arch-chroot "$root" grub-install --target="$efi_target" --efi-directory=/efi --removable --no-nvram >&2 \
   || die "installing GRUB for UEFI failed"
 arch-chroot "$root" grub-mkconfig -o /boot/grub/grub.cfg >&2 || die "writing the GRUB menu failed"
 
