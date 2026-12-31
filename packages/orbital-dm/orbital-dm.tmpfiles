@@ -1,1 +1,2 @@
 d /var/lib/orbital-dm 0755 root root -
+d /var/lib/orbital-greeter 0700 orbital-greeter orbital-greeter -

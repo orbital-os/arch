@@ -398,7 +398,10 @@ package() {{
     if d.get('sysusers'):
         extra_files[f'{name}.sysusers'] = 'u orbital-greeter - "Orbital login screen" /var/lib/orbital-greeter\n'
         s = s.replace("source=(", f"source=({name}.sysusers {name}.tmpfiles ", 1).replace("sha256sums=('SKIP')", "sha256sums=('SKIP' 'SKIP' 'SKIP')", 1)
-        extra_files[f'{name}.tmpfiles'] = 'd /var/lib/orbital-dm 0755 root root -\n'
+        # sysusers only records the greeter's home. Its compositor keeps the crash markers of external
+        # screens there, and leaves such a screen off when it cannot write one.
+        extra_files[f'{name}.tmpfiles'] = ('d /var/lib/orbital-dm 0755 root root -\n'
+                                           'd /var/lib/orbital-greeter 0700 orbital-greeter orbital-greeter -\n')
         s = s.replace('package() {', f'package() {{\n  install -Dm644 "$srcdir/{name}.sysusers" "$pkgdir/usr/lib/sysusers.d/{name}.conf"\n  install -Dm644 "$srcdir/{name}.tmpfiles" "$pkgdir/usr/lib/tmpfiles.d/{name}.conf"', 1)
         s = s.replace('install=dm.install', '')
         # Arch has no common-* stacks; the upstream PAM files are replaced by ones of our own.
